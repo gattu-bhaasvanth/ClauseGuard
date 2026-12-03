@@ -1,5 +1,17 @@
 import sys
+import warnings
 from pathlib import Path
+
+# Suppress noisy upstream LibreSSL and SwigPy C-extension warnings cleanly
+warnings.filterwarnings("ignore", category=DeprecationWarning, message=r".*SwigPy.*")
+warnings.filterwarnings("ignore", category=DeprecationWarning, message=r".*swigvarlink.*")
+warnings.filterwarnings("ignore", category=DeprecationWarning, message=r".*has no __module__ attribute.*")
+try:
+    from urllib3.exceptions import NotOpenSSLWarning
+    warnings.filterwarnings("ignore", category=NotOpenSSLWarning)
+except ImportError:
+    pass
+
 import pytest
 import pytest_asyncio
 from httpx import AsyncClient, ASGITransport

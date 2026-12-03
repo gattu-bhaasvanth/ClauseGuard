@@ -10,6 +10,8 @@ interface TransactionHealthScoreProps {
   reviewCount?: number;
   criticalCount?: number;
   className?: string;
+  size?: "sm" | "md" | "lg";
+  showLabel?: boolean;
 }
 
 export function TransactionHealthScore({
@@ -19,6 +21,8 @@ export function TransactionHealthScore({
   reviewCount = 4,
   criticalCount = 2,
   className,
+  size = "md",
+  showLabel = true,
 }: TransactionHealthScoreProps) {
   // Determine score color
   const getScoreColor = (val: number) => {
@@ -32,6 +36,29 @@ export function TransactionHealthScore({
     if (val >= 60) return "Elevated Inconsistencies";
     return "High Risk Burden";
   };
+
+  // Compact Mini Gauge (used in headers / metric strips)
+  if (size === "sm") {
+    return (
+      <div className={cn("flex flex-col items-center justify-center shrink-0", className)}>
+        <div
+          className={cn(
+            "w-12 h-12 rounded-full border-2 flex flex-col items-center justify-center bg-surface-subtle/50",
+            getScoreColor(score)
+          )}
+        >
+          <span className="text-sm font-bold font-mono tracking-tight leading-none">
+            {score}
+          </span>
+          {showLabel && (
+            <span className="text-[8px] text-zinc-500 uppercase font-mono leading-none mt-0.5">
+              /100
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <Card className={cn("p-5 flex flex-col justify-between", className)}>
@@ -65,9 +92,11 @@ export function TransactionHealthScore({
               / 100
             </span>
           </div>
-          <span className="mt-2 text-xs font-medium text-zinc-300 text-center">
-            {getScoreRating(score)}
-          </span>
+          {showLabel && (
+            <span className="mt-2 text-xs font-medium text-zinc-300 text-center">
+              {getScoreRating(score)}
+            </span>
+          )}
         </div>
 
         {/* Detailed clause breakdown */}

@@ -229,9 +229,9 @@ async def test_harbor_crest_validation_and_novel_transaction_roundtrip(db_sessio
 
     # 5. Assert ZERO Stale SkyView Data in Harbor Crest
     all_hc_str = (
-        str(hc_cc.dict()) +
-        str(hc_timeline.dict()) +
-        str(hc_brief.dict()) +
+        str(hc_cc.model_dump()) +
+        str(hc_timeline.model_dump()) +
+        str(hc_brief.model_dump()) +
         hc_copilot.answer +
         hc_rag.answer
     )
@@ -335,9 +335,9 @@ async def test_harbor_crest_validation_and_novel_transaction_roundtrip(db_sessio
     )
 
     all_eb_str = (
-        str(eb_cc.dict()) +
-        str(eb_timeline.dict()) +
-        str(eb_brief.dict()) +
+        str(eb_cc.model_dump()) +
+        str(eb_timeline.model_dump()) +
+        str(eb_brief.model_dump()) +
         eb_copilot.answer
     )
 
@@ -373,9 +373,9 @@ async def test_harbor_crest_validation_and_novel_transaction_roundtrip(db_sessio
     )
 
     all_hc_re_str = (
-        str(hc_cc_re.dict()) +
-        str(hc_timeline_re.dict()) +
-        str(hc_brief_re.dict()) +
+        str(hc_cc_re.model_dump()) +
+        str(hc_timeline_re.model_dump()) +
+        str(hc_brief_re.model_dump()) +
         hc_copilot_re.answer
     )
 

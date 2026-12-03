@@ -18,6 +18,7 @@ import {
   Compass,
   GitBranch,
   Bot,
+  Scale,
 } from "lucide-react";
 import { MOCK_SKYVIEW_TRANSACTION, MOCK_COMMAND_CENTER_DATA, MOCK_TIMELINE_DATA } from "@/mock/demoData";
 import { Transaction } from "@/types/transaction";
@@ -33,6 +34,9 @@ import { TransactionCopilotPanel } from "@/components/copilot/TransactionCopilot
 import { ExplainableRiskDrawer } from "@/components/copilot/ExplainableRiskDrawer";
 import { IntelligentTimeline } from "@/components/copilot/IntelligentTimeline";
 import { EvidenceLineageGraph } from "@/components/copilot/EvidenceLineageGraph";
+import { PlaybookRulesChecklist } from "@/components/playbook/PlaybookRulesChecklist";
+import { NegotiationScriptBox } from "@/components/copilot/NegotiationScriptBox";
+import { usePlaybook } from "@/lib/playbookStore";
 import { TransactionBriefModal } from "@/components/copilot/TransactionBriefModal";
 import { LegalDisclaimerNotice } from "@/components/shared/LegalDisclaimerNotice";
 import { ProcessingStatusPipeline } from "@/components/shared/ProcessingStatusPipeline";
@@ -52,8 +56,15 @@ export default function TransactionOverviewPage({
   const [isLoading, setIsLoading] = useState(transactionId !== "skyview-a1204");
 
   const [activeTab, setActiveTab] = useState<
-    "command-center" | "timeline" | "lineage" | "inconsistencies" | "risks" | "documents" | "rag"
+    "command-center" | "timeline" | "lineage" | "inconsistencies" | "risks" | "documents" | "rag" | "playbook" | "dossier"
   >("command-center");
+
+  // Phase 3 Playbook Strictness & Health Engine
+  const {
+    rules: playbookRules,
+    score: liveHealthScore,
+    delta: healthScoreDelta,
+  } = usePlaybook(transaction?.healthScore || 74);
 
   // Phase 10 Modals & Drawers
   const [isCopilotOpen, setIsCopilotOpen] = useState(false);
@@ -72,40 +83,48 @@ export default function TransactionOverviewPage({
   );
 
   useEffect(() => {
-    if (transactionId === "skyview-a1204") {
-      setTransaction(MOCK_SKYVIEW_TRANSACTION);
-      setCommandCenterData(MOCK_COMMAND_CENTER_DATA);
-      setTimelineData(MOCK_TIMELINE_DATA);
-      setIsLoading(false);
-    } else {
-      setIsLoading(true);
-      fetchTransactionById(transactionId)
-        .then((res) => {
-          if (res) {
-            setTransaction(res);
-            if (typeof window !== "undefined") {
-              const proj = res.property?.project || res.property?.projectName || "";
-              const unt = res.property?.unit || res.property?.unitNumber || "";
-              const title = proj && unt ? `${proj} — ${unt}` : (res.title || "Custom Transaction");
-              window.dispatchEvent(new CustomEvent("cg-tx-loaded", { detail: { id: res.id, title } }));
-            }
+    setIsLoading(true);
+
+    fetchTransactionById(transactionId)
+      .then((res) => {
+        if (res) {
+          setTransaction(res);
+          if (typeof window !== "undefined") {
+            const proj = res.property?.project || res.property?.projectName || "";
+            const unt = res.property?.unit || res.property?.unitNumber || "";
+            const title = proj && unt ? `${proj} — ${unt}` : (res.title || "Custom Transaction");
+            window.dispatchEvent(new CustomEvent("cg-tx-loaded", { detail: { id: res.id, title } }));
           }
-        })
-        .catch(() => {})
-        .finally(() => setIsLoading(false));
+        } else if (transactionId === "skyview-a1204") {
+          setTransaction(MOCK_SKYVIEW_TRANSACTION);
+        }
+      })
+      .catch(() => {
+        if (transactionId === "skyview-a1204") {
+          setTransaction(MOCK_SKYVIEW_TRANSACTION);
+        }
+      })
+      .finally(() => setIsLoading(false));
 
-      fetchCommandCenter(transactionId)
-        .then((res) => {
-          if (res) setCommandCenterData(res);
-        })
-        .catch(() => {});
+    fetchCommandCenter(transactionId)
+      .then((res) => {
+        if (res) setCommandCenterData(res);
+      })
+      .catch(() => {
+        if (transactionId === "skyview-a1204") {
+          setCommandCenterData(MOCK_COMMAND_CENTER_DATA);
+        }
+      });
 
-      fetchTimeline(transactionId)
-        .then((res) => {
-          if (res) setTimelineData(res);
-        })
-        .catch(() => {});
-    }
+    fetchTimeline(transactionId)
+      .then((res) => {
+        if (res) setTimelineData(res);
+      })
+      .catch(() => {
+        if (transactionId === "skyview-a1204") {
+          setTimelineData(MOCK_TIMELINE_DATA);
+        }
+      });
   }, [transactionId]);
 
   // Global Cmd+K / Ctrl+K keyboard shortcut to toggle Copilot
@@ -125,6 +144,19 @@ export default function TransactionOverviewPage({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isCopilotOpen, isBriefModalOpen, explainFindingId, isAskModalOpen]);
+
+  // Listen for global custom events to open Dossier or Copilot
+  useEffect(() => {
+    const handleOpenDossier = () => setActiveTab("dossier" as any);
+    const handleOpenCopilot = () => setIsCopilotOpen(true);
+
+    window.addEventListener("open-negotiation-dossier", handleOpenDossier);
+    window.addEventListener("open-copilot-drawer", handleOpenCopilot);
+    return () => {
+      window.removeEventListener("open-negotiation-dossier", handleOpenDossier);
+      window.removeEventListener("open-copilot-drawer", handleOpenCopilot);
+    };
+  }, []);
 
   const effectiveCommandCenterData = commandCenterData || {
     bundleId: transaction?.id || transactionId,
@@ -256,7 +288,7 @@ export default function TransactionOverviewPage({
       </div>
 
       {/* Top Metrics Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <Card className="p-4">
           <span className="text-[10px] uppercase font-semibold text-zinc-400 tracking-wider block">
             Documents Analyzed
@@ -310,6 +342,27 @@ export default function TransactionOverviewPage({
               : "No Conflicting Promises"}
           </span>
         </Card>
+
+        {/* Phase 3: Live Playbook-Adjusted Health Score */}
+        <Card className="p-4 flex items-center justify-between border-l-4 border-l-emerald-500 col-span-2 sm:col-span-1">
+          <div>
+            <span className="text-[10px] uppercase font-semibold text-emerald-400 tracking-wider block">
+              Health Score
+            </span>
+            <div className="flex items-baseline gap-1 mt-1">
+              <span className="text-2xl font-bold font-mono text-white">
+                {liveHealthScore}
+              </span>
+              <span className="text-xs font-mono text-zinc-500">/ 100</span>
+            </div>
+            <span className="text-[10px] font-mono text-zinc-400 block truncate">
+              {healthScoreDelta !== 0
+                ? `${healthScoreDelta > 0 ? "+" : ""}${healthScoreDelta} pts rules delta`
+                : "Playbook Aligned"}
+            </span>
+          </div>
+          <TransactionHealthScore score={liveHealthScore} size="sm" showLabel={false} />
+        </Card>
       </div>
 
       {/* Structured Navigation Tabs */}
@@ -347,6 +400,16 @@ export default function TransactionOverviewPage({
               id: "risks",
               label: `Potential Risks (${(transaction.risksCount ?? transaction.risks?.length) || 0})`,
               icon: AlertTriangle,
+            },
+            {
+              id: "playbook",
+              label: `RERA Playbook (${playbookRules.filter((r) => r.enabled).length} Active)`,
+              icon: Scale,
+            },
+            {
+              id: "dossier",
+              label: "Negotiation Dossier",
+              icon: Scale,
             },
             {
               id: "documents",
@@ -487,26 +550,64 @@ export default function TransactionOverviewPage({
                   </p>
                 </div>
               ) : (
-                transaction.risks.map((risk: any) => (
-                  <div key={risk.id} className="relative">
-                    <RiskCard risk={risk} transactionId={transaction.id} />
-                    <div className="mt-2 flex justify-end">
-                      <button
-                        onClick={() => setExplainFindingId(risk.id)}
-                        className="text-xs text-emerald-400 hover:text-emerald-300 font-medium inline-flex items-center gap-1 transition-colors"
-                      >
-                        <span>Why is this risky? (Explainable Analysis)</span>
-                        <span>→</span>
-                      </button>
+                transaction.risks.map((risk: any) => {
+                  const isPlaybookBreach = playbookRules.some(
+                    (r) =>
+                      r.enabled &&
+                      (r.violatingClauseIds.includes(risk.id) ||
+                        (risk.citation?.clauseNumber &&
+                          r.violatingClauseIds.some((v) =>
+                            risk.citation.clauseNumber.includes(v.replace("cls-0", "Clause "))
+                          )))
+                  );
+
+                  return (
+                    <div key={risk.id} className="relative">
+                      {isPlaybookBreach && (
+                        <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-mono text-rose-300 bg-rose-500/15 border border-rose-500/30 px-3 py-1 rounded-t-lg">
+                          <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                          <span>Active Statutory Playbook Violation: Clause breached current RERA rules</span>
+                        </div>
+                      )}
+                      <RiskCard risk={risk} transactionId={transaction.id} />
+                      <div className="mt-2 flex justify-end">
+                        <button
+                          onClick={() => setExplainFindingId(risk.id)}
+                          className="text-xs text-emerald-400 hover:text-emerald-300 font-medium inline-flex items-center gap-1 transition-colors"
+                        >
+                          <span>Why is this risky? (Explainable Analysis)</span>
+                          <span>→</span>
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>
         )}
 
-        {/* Tab 7: Documents Table (Phase 3 Preserved) */}
+        {/* Tab 7: RERA Statutory Playbook (Phase 3) */}
+        {activeTab === "playbook" && (
+          <PlaybookRulesChecklist baseScore={transaction.healthScore || 74} />
+        )}
+
+        {/* Tab 8: Automated Negotiation Dossier (Phase 4) */}
+        {activeTab === "dossier" && (
+          <div className="space-y-4">
+            <NegotiationScriptBox
+              dossierData={{
+                bundleId: transaction?.id || transactionId,
+                projectName: transaction?.property?.project || "SkyView Tower B",
+                unitNumber: transaction?.property?.unit || "Unit A-1204",
+                developerName: transaction?.property?.developer || "SkyView Infra Projects Pvt Ltd",
+                totalConsideration: effectiveCommandCenterData.financialExposure?.baseConsiderationFormatted || "₹1,45,00,000",
+              }}
+            />
+          </div>
+        )}
+
+        {/* Tab 9: Documents Table (Phase 3 Preserved) */}
         {activeTab === "documents" && (
           <DocumentTable
             documents={transaction.documents || []}

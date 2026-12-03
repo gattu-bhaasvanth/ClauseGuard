@@ -1,3 +1,15 @@
+import warnings
+
+# Suppress noisy upstream LibreSSL and SwigPy C-extension warnings cleanly
+warnings.filterwarnings("ignore", category=DeprecationWarning, message=r".*SwigPy.*")
+warnings.filterwarnings("ignore", category=DeprecationWarning, message=r".*swigvarlink.*")
+warnings.filterwarnings("ignore", category=DeprecationWarning, message=r".*has no __module__ attribute.*")
+try:
+    from urllib3.exceptions import NotOpenSSLWarning
+    warnings.filterwarnings("ignore", category=NotOpenSSLWarning)
+except ImportError:
+    pass
+
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware

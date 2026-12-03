@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { DashboardHeader } from "@/components/layout/DashboardHeader";
 import { LegalDisclaimerNotice } from "@/components/shared/LegalDisclaimerNotice";
+import { CommandPalette } from "@/components/palette/CommandPalette";
+import { ToastContainer } from "@/components/ui/ToastContainer";
 
 export default function DashboardLayout({
   children,
@@ -14,6 +16,12 @@ export default function DashboardLayout({
 
   return (
     <div className="min-h-screen flex bg-background text-foreground">
+      {/* Global Command Palette (⌘K) */}
+      <CommandPalette />
+
+      {/* Global Toast Container */}
+      <ToastContainer />
+
       {/* Desktop Persistent Sidebar */}
       <div className="hidden md:flex flex-shrink-0">
         <Sidebar />

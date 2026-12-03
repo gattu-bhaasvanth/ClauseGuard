@@ -74,6 +74,10 @@ export interface ClauseItem {
   topAlternatives?: Array<{ category: string; probability: number }>;
   documentName?: string;
   explanationNotes?: string;
+  isRemediated?: boolean;
+  remediationStatus?: string;
+  remediationPosture?: string;
+  remediatedDraft?: string;
 }
 
 export interface TransactionDocument {

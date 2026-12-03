@@ -5,7 +5,8 @@ import { CopilotChatMessage, CopilotCitation } from "@/types/copilot";
 import { CopilotMessageList } from "./CopilotMessageList";
 import { SuggestedPromptBar } from "./SuggestedPromptBar";
 import { queryCopilot } from "@/lib/api";
-import { X, Send, Sparkles, Loader2, Bot, Shield } from "lucide-react";
+import { X, Send, Sparkles, Loader2, Bot, Shield, Command } from "lucide-react";
+import { openCommandPalette } from "@/lib/commandPaletteStore";
 
 interface TransactionCopilotPanelProps {
   isOpen: boolean;
@@ -147,6 +148,16 @@ export const TransactionCopilotPanel: React.FC<TransactionCopilotPanelProps> = (
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => openCommandPalette()}
+              data-testid="copilot-command-palette-btn"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700 text-xs font-medium transition-colors"
+              title="Open Command Palette (⌘K)"
+            >
+              <Command className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Palette</span>
+              <kbd className="text-[10px] font-mono text-zinc-400 bg-zinc-900 px-1 py-0.2 rounded border border-zinc-700">⌘K</kbd>
+            </button>
             <kbd className="hidden sm:inline-block text-[10px] text-zinc-400 bg-zinc-800 px-2 py-1 rounded border border-zinc-700 font-mono">
               ESC
             </kbd>

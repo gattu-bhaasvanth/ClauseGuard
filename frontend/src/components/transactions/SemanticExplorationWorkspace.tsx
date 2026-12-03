@@ -323,7 +323,7 @@ export function SemanticExplorationWorkspace({
                       </p>
 
                       <p className="text-[11px] text-zinc-400 line-clamp-2 italic font-mono bg-surface-base/60 p-1.5 rounded border border-surface-border/50">
-                        "{citation.excerpt}"
+                        &ldquo;{citation.excerpt}&rdquo;
                       </p>
 
                       <div className="flex items-center justify-between pt-1 text-[10px] text-zinc-500">

@@ -979,7 +979,7 @@ async def test_completely_novel_synthetic_transaction():
     assert ev_grace.sourceDocument == "Solaria_Registered_Sale_Contract.pdf"
 
     # 5. Isolation verification: none of the demo identifiers appear
-    dump_str = str([e.dict() for e in events]) + (summary or "")
+    dump_str = str([e.model_dump() for e in events]) + (summary or "")
     for forbidden in ["SkyView", "Harbor Crest", "Maple Heights", "Test Residency", "A-1204", "B-904", "C-1708"]:
         assert forbidden not in dump_str, f"Found leaked demo term {forbidden} in novel transaction timeline"
 

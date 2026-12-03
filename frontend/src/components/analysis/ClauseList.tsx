@@ -61,7 +61,9 @@ export function ClauseList({
                 </span>
                 <SeverityBadge
                   type={
-                    clause.status === "RISK"
+                    clause.isRemediated
+                      ? "VERIFIED"
+                      : clause.status === "RISK"
                       ? clause.severity || "HIGH"
                       : clause.status === "INCONSISTENCY"
                       ? "POTENTIAL_INCONSISTENCY"
@@ -69,6 +71,7 @@ export function ClauseList({
                       ? "REVIEW_REQUIRED"
                       : "VERIFIED"
                   }
+                  label={clause.isRemediated ? "Remediated" : undefined}
                   size="sm"
                 />
               </div>

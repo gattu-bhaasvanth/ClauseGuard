@@ -33,28 +33,38 @@ export default function DocumentAnalysisPage({
     transactionId === "skyview-a1204" ? MOCK_SKYVIEW_TRANSACTION : null
   );
 
+  const [clauses, setClauses] = useState<ClauseItem[]>(
+    transactionId === "skyview-a1204" ? MOCK_SKYVIEW_TRANSACTION.clauses || [] : []
+  );
+
   useEffect(() => {
-    if (transactionId === "skyview-a1204") {
-      setTransaction(MOCK_SKYVIEW_TRANSACTION);
-    } else {
-      fetchTransactionById(transactionId)
-        .then((res) => {
-          if (res) {
-            setTransaction(res);
-            if (typeof window !== "undefined") {
-              const proj = res.property?.project || res.property?.projectName || "";
-              const unt = res.property?.unit || res.property?.unitNumber || "";
-              const title = proj && unt ? `${proj} — ${unt}` : (res.title || "Custom Transaction");
-              window.dispatchEvent(new CustomEvent("cg-tx-loaded", { detail: { id: res.id, title } }));
-            }
+    fetchTransactionById(transactionId)
+      .then((res) => {
+        if (res) {
+          setTransaction(res);
+          if (res.clauses) {
+            setClauses(res.clauses);
           }
-        })
-        .catch(() => {});
-    }
+          if (typeof window !== "undefined") {
+            const proj = res.property?.project || res.property?.projectName || "";
+            const unt = res.property?.unit || res.property?.unitNumber || "";
+            const title = proj && unt ? `${proj} — ${unt}` : (res.title || "Custom Transaction");
+            window.dispatchEvent(new CustomEvent("cg-tx-loaded", { detail: { id: res.id, title } }));
+          }
+        } else if (transactionId === "skyview-a1204") {
+          setTransaction(MOCK_SKYVIEW_TRANSACTION);
+          setClauses(MOCK_SKYVIEW_TRANSACTION.clauses || []);
+        }
+      })
+      .catch(() => {
+        if (transactionId === "skyview-a1204") {
+          setTransaction(MOCK_SKYVIEW_TRANSACTION);
+          setClauses(MOCK_SKYVIEW_TRANSACTION.clauses || []);
+        }
+      });
   }, [transactionId]);
 
-  const clauses = transaction?.clauses || [];
-  const [selectedClause, setSelectedClause] = useState<ClauseItem | null>(clauses[0] || null);
+  const [selectedClause, setSelectedClause] = useState<ClauseItem | null>(null);
   const [inspectingClause, setInspectingClause] = useState<ClauseItem | null>(null);
   const [isInspectorOpen, setIsInspectorOpen] = useState(false);
 
@@ -69,6 +79,40 @@ export default function DocumentAnalysisPage({
     setIsInspectorOpen(true);
   };
 
+  const handleAcceptRedline = (
+    clauseId: string,
+    posture: any,
+    counterDraft: string
+  ) => {
+    setClauses((prev) =>
+      prev.map((c) =>
+        c.id === clauseId
+          ? {
+              ...c,
+              isRemediated: true,
+              status: "VERIFIED",
+              remediationStatus: "Remediated",
+              remediationPosture: posture,
+              remediatedDraft: counterDraft,
+            }
+          : c
+      )
+    );
+
+    setSelectedClause((prev) =>
+      prev && prev.id === clauseId
+        ? {
+            ...prev,
+            isRemediated: true,
+            status: "VERIFIED",
+            remediationStatus: "Remediated",
+            remediationPosture: posture,
+            remediatedDraft: counterDraft,
+          }
+        : prev
+    );
+  };
+
   if (!transaction) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -79,6 +123,8 @@ export default function DocumentAnalysisPage({
       </div>
     );
   }
+
+  const remediatedCount = clauses.filter((c) => c.isRemediated).length;
 
   return (
     <div className="space-y-4">
@@ -94,9 +140,9 @@ export default function DocumentAnalysisPage({
           <div className="h-4 w-px bg-surface-border hidden sm:block" />
           <div>
             <h1 className="text-sm font-bold text-white flex items-center gap-2">
-              <span>Document Analysis Workspace</span>
+              <span>Document Analysis & Redline Studio</span>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-subtle border border-surface-border text-emerald-400">
-                Split-Pane View
+                Cross-Document Intelligence
               </span>
             </h1>
             <span className="text-[11px] text-zinc-400">
@@ -105,18 +151,20 @@ export default function DocumentAnalysisPage({
           </div>
         </div>
 
-        {/* Demo Mode Notice */}
+        {/* Remediation & Verification Indicators */}
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-zinc-400 hidden lg:inline">
-            Interactive Mock: Clicking a clause highlights its text in the viewer
-          </span>
-          <SeverityBadge type="VERIFIED" label="Demo Shell" size="sm" />
+          {remediatedCount > 0 && (
+            <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+              {remediatedCount} of {clauses.length} Clauses Remediated
+            </span>
+          )}
+          <SeverityBadge type="VERIFIED" label="Interactive Studio" size="sm" />
         </div>
       </div>
 
-      {/* SPLIT-PANE WORKSPACE: Left = Document Viewer, Right = Analysis & Evidence */}
+      {/* SPLIT-PANE WORKSPACE: Left = Document Viewer & Diff Canvas, Right = Analysis & Evidence */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[750px]">
-        {/* LEFT PANE: Document Viewer Placeholder (7 Columns on large screens) */}
+        {/* LEFT PANE: Document Viewer & Cross-Document Diff Canvas (7 Columns on large screens) */}
         <div className="lg:col-span-7 h-[700px] lg:h-full flex flex-col">
           <DocumentViewerMock
             activeClauseId={selectedClause?.id || ""}
@@ -124,6 +172,9 @@ export default function DocumentAnalysisPage({
             documents={transaction.documents || []}
             projectName={transaction.property?.project || transaction.property?.projectName || transaction.title}
             unitNumber={transaction.property?.unit || transaction.property?.unitNumber}
+            allClauses={clauses}
+            inconsistencies={transaction.inconsistencies || []}
+            onSelectClause={(c) => setSelectedClause(c)}
             className="flex-1"
           />
         </div>
@@ -140,7 +191,7 @@ export default function DocumentAnalysisPage({
             />
           </div>
 
-          {/* Bottom Half of Right Pane: Selected Evidence Inspector */}
+          {/* Bottom Half of Right Pane: Selected Evidence Inspector & Redlining Studio */}
           <div className="flex-1">
             {selectedClause ? (
               <EvidenceDrawer
@@ -148,6 +199,7 @@ export default function DocumentAnalysisPage({
                 documentName={selectedClause.documentName || transaction.documents?.[0]?.fileName || "Document"}
                 className="h-full"
                 onInspectAI={() => handleOpenInspector(selectedClause)}
+                onAcceptRedline={handleAcceptRedline}
               />
             ) : (
               <div className="p-6 rounded-xl bg-surface border border-surface-border text-center text-xs text-zinc-400">

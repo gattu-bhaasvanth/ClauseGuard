@@ -2,8 +2,10 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Search, Plus, Bell, Menu, Shield, BellOff, X } from "lucide-react";
+import { Search, Plus, Bell, Menu, Shield, BellOff, X, Command } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { checkBackendHealth } from "@/lib/api";
+import { openCommandPalette } from "@/lib/commandPaletteStore";
 
 export interface HeaderAlert {
   id: string;
@@ -28,7 +30,22 @@ export function DashboardHeader({
   alerts = [],
 }: DashboardHeaderProps) {
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const [isLiveConnected, setIsLiveConnected] = useState<boolean | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    checkBackendHealth()
+      .then((res) => {
+        if (mounted) setIsLiveConnected(res.online);
+      })
+      .catch(() => {
+        if (mounted) setIsLiveConnected(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!alertsOpen) return;
@@ -81,19 +98,35 @@ export function DashboardHeader({
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface-subtle border border-surface-border text-xs text-zinc-400">
-                <Search className="w-3.5 h-3.5 text-zinc-400" />
+              <button
+                type="button"
+                onClick={() => openCommandPalette()}
+                data-testid="header-command-palette-trigger"
+                className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface-subtle hover:bg-zinc-800 border border-surface-border text-xs text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer group"
+                aria-label="Open command and search palette"
+              >
+                <Search className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-400 transition-colors" />
                 <span>Search transactions, documents, or clauses...</span>
-                <kbd className="text-[10px] bg-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded border border-zinc-700 font-mono">
+                <kbd className="text-[10px] bg-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded border border-zinc-700 font-mono group-hover:border-emerald-500/40 group-hover:text-emerald-300">
                   ⌘K
                 </kbd>
-              </div>
+              </button>
             </div>
           )}
         </div>
       </div>
 
       <div className="flex items-center gap-3">
+        {/* Mobile/Compact Search Trigger */}
+        <button
+          type="button"
+          onClick={() => openCommandPalette()}
+          className="sm:hidden p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-surface-subtle transition-colors"
+          aria-label="Quick search and commands"
+          title="Command Palette (⌘K)"
+        >
+          <Search className="w-4 h-4" />
+        </button>
         <Link href="/dashboard/transactions/new">
           <Button variant="emerald" size="sm" className="hidden sm:flex gap-1.5">
             <Plus className="w-3.5 h-3.5" />
@@ -106,6 +139,29 @@ export function DashboardHeader({
           <Shield className="w-3 h-3 text-emerald-400" />
           <span>Informational System</span>
         </div>
+
+        {/* Backend Connection Indicator */}
+        {isLiveConnected !== null && (
+          <div
+            className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${
+              isLiveConnected
+                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                : "bg-amber-500/10 text-amber-400 border-amber-500/20"
+            }`}
+            title={
+              isLiveConnected
+                ? "Connected to FastAPI Backend (http://localhost:8000/api/v1)"
+                : "FastAPI Backend offline — operating in graceful mock demo mode"
+            }
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                isLiveConnected ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
+              }`}
+            />
+            <span>{isLiveConnected ? "Live API Connected" : "Offline Demo Mode"}</span>
+          </div>
+        )}
 
         {/* Notification Bell with Dropdown Popover */}
         <div className="relative" ref={dropdownRef}>
