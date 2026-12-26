@@ -118,7 +118,7 @@ export function DocumentDropzone({
           ref={fileInputRef}
           onChange={(e) => handleFiles(e.target.files)}
           multiple
-          accept=".pdf,.png,.jpg,.jpeg"
+          accept=".pdf,application/pdf"
           className="hidden"
         />
 

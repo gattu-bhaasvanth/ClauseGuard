@@ -1,7 +1,7 @@
 # ClauseGuard — Architectural Status Summary & Project Audit
 
 **Document Generated:** October 22, 2026  
-**Repository Path:** `/Users/gattubhaasvanth/Desktop/ClauseGuard`  
+**Repository:** `ClauseGuard/`  
 **Platform Scope:** AI-Powered Real-Estate Transaction Intelligence Platform with Cross-Document Discrepancy Detection, Grounded RAG, and Autonomous Transaction Copilot.
 
 ---

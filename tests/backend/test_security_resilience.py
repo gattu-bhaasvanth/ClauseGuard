@@ -126,3 +126,84 @@ async def test_ml_resilience_missing_model_fallback():
         assert result.category == ClauseCategory.POSSESSION_TERMS
     finally:
         hybrid.ml_engine = orig_engine
+
+
+@pytest.mark.asyncio
+async def test_upload_validation_rejects_spoofed_mime_and_incomplete_pdf_header(client: AsyncClient):
+    """Verify spoofed MIME types and incomplete '%PDF' headers without hyphen are rejected."""
+    bad_mime_files = {"file": ("spoofed.pdf", b"%PDF-1.4\n1 0 obj\n<<>>\nendobj", "text/plain")}
+    data = {"document_type": "OTHER", "auto_extract_clauses": "false"}
+    res_mime = await client.post("/api/v1/transactions/skyview-a1204/documents/upload", files=bad_mime_files, data=data)
+    assert res_mime.status_code == 400
+    assert "content type" in res_mime.json()["detail"].lower()
+
+    short_magic_files = {"file": ("bad_magic.pdf", b"%PDFgarbage", "application/pdf")}
+    res_magic = await client.post("/api/v1/transactions/skyview-a1204/documents/upload", files=short_magic_files, data=data)
+    assert res_magic.status_code == 400
+    assert "magic header" in res_magic.json()["detail"].lower()
+
+
+def test_storage_filename_sanitization_prevents_path_traversal(tmp_path):
+    """Verify StorageManager strips directory traversal sequences and stores inside target dir."""
+    from app.config import settings
+    from app.ingestion.storage import StorageManager
+
+    assert settings.MAX_UPLOAD_SIZE_MB == 25
+    mgr = StorageManager(upload_dir=str(tmp_path))
+    saved_path, _, _ = mgr.save_upload_stream(b"%PDF-1.4\ntest", "../../..\\windows\\system32\\../secret?.pdf")
+    assert saved_path.resolve().is_relative_to(tmp_path.resolve())
+    assert ".." not in saved_path.name
+    assert "/" not in saved_path.name
+    assert "\\" not in saved_path.name
+    assert saved_path.suffix == ".pdf"
+
+
+@pytest.mark.asyncio
+async def test_cors_restricts_untrusted_origins(client: AsyncClient):
+    """Verify CORS allows localhost:3000 and does not reflect untrusted origins."""
+    allowed = await client.options(
+        "/api/v1/health",
+        headers={
+            "Origin": "http://127.0.0.1:3000",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert allowed.status_code == 200
+    assert allowed.headers.get("access-control-allow-origin") == "http://127.0.0.1:3000"
+
+    blocked = await client.options(
+        "/api/v1/health",
+        headers={
+            "Origin": "https://evil.example.com",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert blocked.headers.get("access-control-allow-origin") != "https://evil.example.com"
+
+
+@pytest.mark.asyncio
+async def test_rate_limiter_enforces_429_with_retry_after():
+    """Verify heavy endpoint rate limiter returns HTTP 429 and Retry-After once quota is exceeded."""
+    from starlette.requests import Request
+    from fastapi import HTTPException
+    from app.security.rate_limit import rate_limiter, rate_limit_dependency
+
+    rate_limiter.reset()
+    dep = rate_limit_dependency(scope="test_scope", max_requests=2, window_seconds=60)
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "path": "/api/v1/test",
+        "headers": [],
+        "client": ("10.0.0.99", 12345),
+    }
+    req = Request(scope)
+
+    await dep(req)
+    await dep(req)
+    with pytest.raises(HTTPException) as exc_info:
+        await dep(req)
+
+    assert exc_info.value.status_code == 429
+    assert "retry-after" in {k.lower(): v for k, v in (exc_info.value.headers or {}).items()}
+    rate_limiter.reset()

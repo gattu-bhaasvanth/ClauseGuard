@@ -23,6 +23,7 @@ sys.path.insert(0, str(backend_path))
 
 from app.main import app
 from app.database import Base, get_db
+from app.security.rate_limit import rate_limiter
 from app.services.seed_service import seed_demo_data
 
 # In-memory SQLite async database for isolation during test runs
@@ -41,6 +42,14 @@ TestingSessionLocal = async_sessionmaker(
     autocommit=False,
     autoflush=False,
 )
+
+
+@pytest.fixture(autouse=True)
+def reset_in_memory_rate_limiter():
+    """Ensure rate limit buckets never leak across isolated test cases."""
+    rate_limiter.reset()
+    yield
+    rate_limiter.reset()
 
 
 @pytest_asyncio.fixture(scope="function")

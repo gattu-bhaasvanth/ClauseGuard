@@ -1,8 +1,11 @@
-from typing import List, Optional
+import logging
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from app.config import settings
 from app.database import get_db
+from app.security.rate_limit import rate_limit_dependency
 from app.models.transaction import TransactionBundle
 from app.models.document import Document, DocumentPage
 from app.models.clause import Clause
@@ -90,7 +93,9 @@ async def register_document(
     return await transaction_service.add_document_to_transaction(db, transaction_id, payload)
 
 
-MAX_UPLOAD_SIZE_BYTES = 50 * 1024 * 1024  # 50 MB production limit
+MAX_UPLOAD_SIZE_BYTES = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+ALLOWED_PDF_MIME_TYPES = {"application/pdf", "application/x-pdf"}
+logger = logging.getLogger("clauseguard.documents")
 
 
 async def _get_verified_document(
@@ -116,6 +121,7 @@ async def _get_verified_document(
     "/upload",
     response_model=DocumentIngestionResponseSchema,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit_dependency("upload", max_requests=20, window_seconds=60))],
 )
 async def upload_and_ingest_document(
     transaction_id: str,
@@ -125,8 +131,8 @@ async def upload_and_ingest_document(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Upload a transaction PDF file, automatically extract text, layout coordinates,
-    detect scanned pages, apply OCR fallback where required, and optionally segment clauses.
+    Upload a transaction PDF file, strictly verify extension, MIME type, magic header (%PDF-),
+    and 25 MB size cap, then extract text/clauses cleanly.
     """
     bundle = await transaction_service.get_transaction_by_id(db, transaction_id)
     if not bundle:
@@ -135,13 +141,20 @@ async def upload_and_ingest_document(
             detail=f"Transaction with ID '{transaction_id}' not found.",
         )
 
-    # Validate file extension
+    # Validate file extension & MIME type strictly for PDF uploads
     filename = file.filename or "uploaded_document.pdf"
-    lower_fn = filename.lower()
-    if not lower_fn.endswith((".pdf", ".png", ".jpg", ".jpeg")):
+    lower_fn = filename.lower().strip()
+    if not lower_fn.endswith(".pdf"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Unsupported document format. Only PDF and scanned image files (.pdf, .png, .jpg, .jpeg) are supported.",
+            detail="Unsupported document format. Only PDF files (.pdf) are supported.",
+        )
+
+    content_type = (file.content_type or "").split(";")[0].strip().lower()
+    if content_type not in ALLOWED_PDF_MIME_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Unsupported content type. Expected application/pdf.",
         )
 
     file_bytes = await file.read()
@@ -154,14 +167,14 @@ async def upload_and_ingest_document(
     if len(file_bytes) > MAX_UPLOAD_SIZE_BYTES:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"Uploaded file exceeds maximum allowed limit of {MAX_UPLOAD_SIZE_BYTES // (1024 * 1024)} MB.",
+            detail=f"Uploaded file exceeds maximum allowed limit of {settings.MAX_UPLOAD_SIZE_MB} MB.",
         )
 
-    # Magic byte validation for PDFs
-    if lower_fn.endswith(".pdf") and not file_bytes.startswith(b"%PDF"):
+    # Strict magic byte validation for PDFs (%PDF-)
+    if not file_bytes.startswith(b"%PDF-"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid or corrupt PDF file: missing '%PDF' file header.",
+            detail="Invalid or corrupt PDF file: missing '%PDF-' magic header.",
         )
 
     try:
@@ -172,10 +185,11 @@ async def upload_and_ingest_document(
             original_filename=filename,
             document_type=document_type,
         )
-    except Exception as e:
+    except Exception:
+        logger.exception("Document ingestion error for bundle=%s", transaction_id)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Document ingestion failed: {str(e)}",
+            detail="Document ingestion failed. Please verify the file is a valid, uncorrupted PDF.",
         )
 
     # Auto extract clauses and metadata if requested

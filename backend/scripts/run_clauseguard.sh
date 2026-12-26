@@ -24,7 +24,7 @@ if [ ! -d "$BACKEND_DIR/.venv" ]; then
 fi
 
 # Locate Node.js runtime
-export PATH="/Users/gattubhaasvanth/.nvm/versions/node/v20.20.2/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 NODE_PATH=""
 if command -v node >/dev/null 2>&1; then
     NODE_PATH="$(command -v node)"

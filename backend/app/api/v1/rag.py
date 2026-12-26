@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from app.database import get_db
+from app.security.rate_limit import rate_limit_dependency
 from app.models.transaction import TransactionBundle
 from app.models.document import Document
 from app.schemas.rag import (
@@ -22,6 +23,7 @@ rag_service = TransactionRAGService()
     "/{transaction_id}/rag/query",
     response_model=RAGQueryResponseSchema,
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(rate_limit_dependency("rag_query", max_requests=30, window_seconds=60))],
 )
 async def query_transaction_rag(
     transaction_id: str,

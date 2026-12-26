@@ -1,7 +1,9 @@
+import re
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Response, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
+from app.security.rate_limit import rate_limit_dependency
 from app.schemas.transaction import (
     TransactionListItemSchema,
     TransactionDetailSchema,
@@ -108,7 +110,11 @@ async def get_transaction_unified_metadata(
     )
 
 
-@router.post("/{transaction_id}/analyze", response_model=TransactionAnalysisResponseSchema)
+@router.post(
+    "/{transaction_id}/analyze",
+    response_model=TransactionAnalysisResponseSchema,
+    dependencies=[Depends(rate_limit_dependency("analyze", max_requests=20, window_seconds=60))],
+)
 async def analyze_transaction_consistency(
     transaction_id: str, db: AsyncSession = Depends(get_db)
 ):
@@ -206,7 +212,8 @@ async def download_transaction_audit_report_pdf(
         session=db, bundle_id=transaction_id
     )
 
-    filename = f"ClauseGuard_Audit_Report_{transaction_id}.pdf"
+    safe_tx_id = re.sub(r"[^A-Za-z0-9_-]", "_", transaction_id) or "report"
+    filename = f"ClauseGuard_Audit_Report_{safe_tx_id}.pdf"
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",

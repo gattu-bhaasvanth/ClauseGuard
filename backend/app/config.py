@@ -1,6 +1,4 @@
-import os
-from typing import List, Union
-from pydantic import AnyHttpUrl, field_validator
+from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -8,19 +6,16 @@ class Settings(BaseSettings):
     # App Settings
     APP_ENV: str = "development"
     APP_NAME: str = "ClauseGuard"
-    DEBUG: bool = True
+    DEBUG: bool = False
     LOG_LEVEL: str = "INFO"
 
     # Server Configuration
-    BACKEND_HOST: str = "0.0.0.0"
-    BACKEND_PORT: int = 8000
+    BACKEND_HOST: str = "127.0.0.1"
+    BACKEND_PORT: int = 8002
     API_V1_PREFIX: str = "/api/v1"
     CORS_ORIGINS: List[str] = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",
-        "http://localhost:3001",
-        "http://127.0.0.1:3001",
-        "http://localhost:8000",
     ]
 
     # Database
@@ -36,17 +31,21 @@ class Settings(BaseSettings):
             db_path = data_dir / "clauseguard.db"
             self.DATABASE_URL = f"sqlite+aiosqlite:///{db_path}"
 
-    # Security
+    # Security & Rate Limiting
     SECRET_KEY: str = "development-insecure-secret-key-change-in-production"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    MAX_UPLOAD_SIZE_MB: int = 25
+    RATE_LIMIT_ENABLED: bool = True
+    RATE_LIMIT_WINDOW_SECONDS: int = 60
+    RATE_LIMIT_MAX_REQUESTS: int = 30
 
     # Storage & Processing
     STORAGE_LOCAL_DIR: str = "./data/uploads"
     PROCESSED_DATA_DIR: str = "./data/processed"
     FASTEMBED_CACHE_DIR: str = "./data/embeddings/fastembed"
 
-    # Embedding & RAG Settings (Phase 8)
+    # Embedding & RAG Settings
     EMBEDDING_MODEL_NAME: str = "sentence-transformers/all-MiniLM-L6-v2"
     EMBEDDING_DIM: int = 384
 

@@ -1,8 +1,9 @@
-from typing import List, Optional
+import re
 from fastapi import APIRouter, Depends, HTTPException, status, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
+from app.security.rate_limit import rate_limit_dependency
 from app.schemas.transaction_intelligence import (
     TransactionCommandCenterResponse,
     ExplainableRiskResponseSchema,
@@ -36,7 +37,11 @@ async def get_transaction_command_center(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
 
-@router.post("/query", response_model=CopilotQueryResponseSchema)
+@router.post(
+    "/query",
+    response_model=CopilotQueryResponseSchema,
+    dependencies=[Depends(rate_limit_dependency("copilot_query", max_requests=30, window_seconds=60))],
+)
 async def query_transaction_copilot(
     transaction_id: str,
     payload: CopilotQueryRequestSchema,
@@ -111,11 +116,12 @@ async def download_transaction_brief_pdf(
     try:
         brief = await transaction_brief_service.generate_brief(db, transaction_id)
         pdf_bytes = transaction_brief_service.generate_pdf(brief)
+        safe_tx_id = re.sub(r"[^A-Za-z0-9_-]", "_", transaction_id) or "brief"
         return Response(
             content=pdf_bytes,
             media_type="application/pdf",
             headers={
-                "Content-Disposition": f'attachment; filename="ClauseGuard_Brief_{transaction_id}.pdf"'
+                "Content-Disposition": f'attachment; filename="ClauseGuard_Brief_{safe_tx_id}.pdf"'
             },
         )
     except ValueError as e:
