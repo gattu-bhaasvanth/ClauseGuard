@@ -2,17 +2,13 @@
 
 import React from "react";
 import {
-  Shield,
-  Sliders,
   Scale,
-  CheckCircle2,
   AlertTriangle,
   RotateCcw,
-  Sparkles,
   Info,
   Check,
 } from "lucide-react";
-import { usePlaybook, PlaybookRule } from "@/lib/playbookStore";
+import { usePlaybook } from "@/lib/playbookStore";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +25,6 @@ export function PlaybookRulesChecklist({
   remediatedClauseIds = [],
   className,
   onRuleToggled,
-  compact = false,
 }: PlaybookRulesChecklistProps) {
   const {
     rules,
@@ -42,27 +37,26 @@ export function PlaybookRulesChecklist({
   } = usePlaybook(baseScore, remediatedClauseIds);
 
   const allActive = rules.every((r) => r.enabled);
-  const noneActive = rules.every((r) => !r.enabled);
 
   return (
     <div
       className={cn(
-        "rounded-2xl bg-surface border border-surface-border p-5 sm:p-6 space-y-5 shadow-xl relative overflow-hidden",
+        "rounded-2xl bg-white border border-[#E7E5DF] p-5 sm:p-6 space-y-5 shadow-paper relative overflow-hidden",
         className
       )}
     >
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-surface-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E7E5DF]">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <div className="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+            <div className="p-1.5 rounded-lg bg-[#F0FDF4] border border-[#BBF7D0] text-[#14532D]">
               <Scale className="w-4 h-4" />
             </div>
-            <h3 className="text-base font-bold text-white tracking-tight">
-              Statutory RERA & Buyer Protection Playbook
+            <h3 className="text-base font-bold text-[#1C1917] tracking-tight">
+              Statutory RERA &amp; Buyer Protection Playbook
             </h3>
           </div>
-          <p className="text-xs text-zinc-400 leading-relaxed">
+          <p className="text-xs text-[#57534E] leading-relaxed">
             Customize statutory audit rules. Toggling rules re-evaluates the transaction health score and flags contract non-compliance.
           </p>
         </div>
@@ -71,10 +65,10 @@ export function PlaybookRulesChecklist({
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <Button
             type="button"
-            variant="ghost"
+            variant="secondary"
             size="sm"
             onClick={() => setAllRules(!allActive)}
-            className="h-7 text-xs text-zinc-300 hover:text-white border border-surface-border bg-surface-subtle"
+            className="h-7 text-xs whitespace-nowrap"
           >
             {allActive ? "Relax All Rules" : "Enable Strict Mode"}
           </Button>
@@ -84,7 +78,7 @@ export function PlaybookRulesChecklist({
             variant="ghost"
             size="sm"
             onClick={resetRules}
-            className="h-7 px-2 text-xs text-zinc-400 hover:text-white"
+            className="h-7 px-2 text-xs"
             title="Reset to Default RERA Benchmark"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -93,20 +87,20 @@ export function PlaybookRulesChecklist({
       </div>
 
       {/* Dynamic Health Score Impact Callout Strip */}
-      <div className="p-3.5 rounded-xl bg-surface-subtle/90 border border-surface-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div className="p-3.5 rounded-xl bg-[#F9F8F5] border border-[#E7E5DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3">
           <div className="flex items-baseline gap-1.5 font-mono">
-            <span className="text-xs text-zinc-400 uppercase font-sans">
+            <span className="text-xs text-[#57534E] uppercase font-sans font-semibold">
               Playbook Health Score:
             </span>
             <span
               className={cn(
                 "text-xl font-bold font-mono transition-colors",
                 score >= 75
-                  ? "text-emerald-400"
+                  ? "text-[#15803D]"
                   : score >= 50
-                  ? "text-amber-400"
-                  : "text-rose-400"
+                  ? "text-[#B45309]"
+                  : "text-[#B91C1C]"
               )}
             >
               {score}/100
@@ -118,8 +112,8 @@ export function PlaybookRulesChecklist({
               className={cn(
                 "px-2 py-0.5 rounded text-[11px] font-mono font-medium border",
                 delta > 0
-                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
-                  : "bg-rose-500/10 border-rose-500/30 text-rose-300"
+                  ? "bg-[#F0FDF4] border-[#BBF7D0] text-[#15803D]"
+                  : "bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]"
               )}
             >
               {delta > 0 ? `+${delta}` : delta} pts from base
@@ -127,8 +121,8 @@ export function PlaybookRulesChecklist({
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] text-zinc-400">
-          <AlertTriangle className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+        <div className="flex items-center gap-2 text-[11px] text-[#57534E]">
+          <AlertTriangle className="w-3.5 h-3.5 text-[#B45309] flex-shrink-0" />
           <span>
             {activeViolationsCount > 0
               ? `${activeViolationsCount} Active Rule Violation${activeViolationsCount > 1 ? "s" : ""} in Current Agreement`
@@ -155,9 +149,9 @@ export function PlaybookRulesChecklist({
                 "p-4 rounded-xl border text-xs cursor-pointer transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 select-none",
                 rule.enabled
                   ? hasUnremediatedBreach
-                    ? "bg-rose-950/15 border-rose-900/50 hover:border-rose-700/60 shadow-sm"
-                    : "bg-surface-subtle border-emerald-500/40 hover:border-emerald-500/70 shadow-sm"
-                  : "bg-surface-subtle/50 border-surface-border opacity-70 hover:opacity-100"
+                    ? "bg-[#FEF2F2]/60 border-[#FECACA] hover:border-[#FCA5A5] shadow-sm"
+                    : "bg-[#F0FDF4]/55 border-[#BBF7D0] hover:border-[#14532D]/40 shadow-sm"
+                  : "bg-[#F9F8F5] border-[#E7E5DF] opacity-75 hover:opacity-100"
               )}
             >
               <div className="flex items-start gap-3">
@@ -166,8 +160,8 @@ export function PlaybookRulesChecklist({
                   className={cn(
                     "w-5 h-5 rounded-md border mt-0.5 flex items-center justify-center transition-all flex-shrink-0",
                     rule.enabled
-                      ? "bg-emerald-600 border-emerald-500 text-white shadow-sm"
-                      : "border-zinc-700 bg-zinc-900"
+                      ? "bg-[#14532D] border-[#14532D] text-white shadow-sm"
+                      : "border-[#D6D3CB] bg-white"
                   )}
                 >
                   {rule.enabled && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -175,34 +169,34 @@ export function PlaybookRulesChecklist({
 
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="font-semibold text-zinc-100 text-xs sm:text-sm">
+                    <h4 className="font-semibold text-[#1C1917] text-xs sm:text-sm">
                       {rule.title}
                     </h4>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface border border-surface-border text-emerald-400">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-[#E7E5DF] text-[#14532D] font-medium">
                       {rule.statutoryRef}
                     </span>
                     {rule.enabled && hasUnremediatedBreach && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] font-semibold">
                         Breach Detected
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-zinc-400 leading-relaxed max-w-2xl">
+                  <p className="text-[11px] text-[#57534E] leading-relaxed max-w-2xl">
                     {rule.description}
                   </p>
                 </div>
               </div>
 
               {/* Status / Penalty Tag */}
-              <div className="flex items-center sm:flex-col sm:items-end justify-between gap-1 flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-surface-border/50 text-right">
+              <div className="flex items-center sm:flex-col sm:items-end justify-between gap-1 flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E7E5DF] text-right">
                 <span
                   className={cn(
                     "text-[10px] font-mono font-semibold px-2 py-0.5 rounded",
                     rule.enabled
                       ? hasUnremediatedBreach
-                        ? "bg-rose-500/15 text-rose-300"
-                        : "bg-emerald-500/15 text-emerald-300"
-                      : "bg-zinc-800 text-zinc-500"
+                        ? "bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]"
+                        : "bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]"
+                      : "bg-[#F4F2EC] text-[#78716C]"
                   )}
                 >
                   {rule.enabled
@@ -211,8 +205,9 @@ export function PlaybookRulesChecklist({
                       : "✓ Compliant"
                     : "Rule Disabled"}
                 </span>
-                <span className="text-[10px] text-zinc-500 font-mono">
-                  {rule.violatingClauseIds.length} Targeted Clause{rule.violatingClauseIds.length > 1 ? "s" : ""}
+                <span className="text-[10px] text-[#78716C] font-mono">
+                  {rule.violatingClauseIds.length} Targeted Clause
+                  {rule.violatingClauseIds.length > 1 ? "s" : ""}
                 </span>
               </div>
             </div>
@@ -221,12 +216,12 @@ export function PlaybookRulesChecklist({
       </div>
 
       {/* Bottom Guidance Footer */}
-      <div className="pt-2 flex items-center justify-between text-[11px] text-zinc-400 border-t border-surface-border/80">
+      <div className="pt-2 flex items-center justify-between text-[11px] text-[#57534E] border-t border-[#E7E5DF]">
         <span className="flex items-center gap-1.5">
-          <Info className="w-3.5 h-3.5 text-emerald-400" />
+          <Info className="w-3.5 h-3.5 text-[#14532D]" />
           <span>Rules apply dynamically to all transaction bundles and export briefs</span>
         </span>
-        <span className="font-mono text-zinc-500">ClauseGuard Playbook Engine v2.0</span>
+        <span className="font-mono text-[#78716C]">ClauseGuard Playbook Engine v2.0</span>
       </div>
     </div>
   );

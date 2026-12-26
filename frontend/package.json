@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test ../tests/frontend/*.test.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

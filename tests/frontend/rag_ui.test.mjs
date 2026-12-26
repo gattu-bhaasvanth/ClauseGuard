@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const frontendRoot = path.resolve(__dirname, "..");
+const frontendRoot = path.resolve(__dirname, "../../frontend");
 
 describe("Phase 8 Frontend RAG UI Integration Tests", () => {
   test("1. RAG TypeScript types and definitions exist", () => {
@@ -254,7 +254,7 @@ describe("Phase 8 Frontend RAG UI Integration Tests", () => {
     );
   });
 
-  test("7. Dark-mode input styling keeps typed text crisp and high-contrast", () => {
+  test("7. Warm Legal Paper input styling keeps typed text crisp and high-contrast", () => {
     const workspacePath = path.join(
       frontendRoot,
       "src",
@@ -269,24 +269,24 @@ describe("Phase 8 Frontend RAG UI Integration Tests", () => {
     const inputClasses = inputMatch[1];
 
     assert.ok(
-      inputClasses.includes("bg-zinc-900"),
-      "Input element must use dark-mode bg-zinc-900 background"
+      inputClasses.includes("bg-white"),
+      "Input element must use Warm Legal Paper bg-white background"
     );
     assert.ok(
-      inputClasses.includes("border-zinc-700"),
-      "Input element must use dark-mode border-zinc-700"
+      inputClasses.includes("border-[#E7E5DF]"),
+      "Input element must use Warm Legal Paper border-[#E7E5DF]"
     );
     assert.ok(
-      inputClasses.includes("text-white"),
-      "Populated text must use text-white for high contrast on dark input"
+      inputClasses.includes("text-[#1C1917]"),
+      "Populated text must use warm charcoal text-[#1C1917] for high contrast"
     );
     assert.ok(
-      inputClasses.includes("placeholder:text-zinc-500"),
-      "Placeholder must use muted zinc-500 gray"
+      inputClasses.includes("placeholder:text-[#78716C]"),
+      "Placeholder must use muted warm gray placeholder:text-[#78716C]"
     );
     assert.ok(
-      inputClasses.includes("read-only:bg-zinc-900") && inputClasses.includes("read-only:text-white"),
-      "Read-only state must preserve dark-mode contrast without dimming"
+      inputClasses.includes("read-only:bg-[#F9F8F5]") && inputClasses.includes("read-only:text-[#1C1917]"),
+      "Read-only state must preserve Warm Legal Paper contrast without dimming"
     );
   });
 });

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const frontendRoot = path.resolve(__dirname, "..");
+const frontendRoot = path.resolve(__dirname, "../../frontend");
 
 describe("Phase 3: Financial Exposure Simulator & Statutory Playbook Engine Tests", () => {
   test("1. playbookStore.ts defines default rules, calculation engine, and INR currency formatter", () => {

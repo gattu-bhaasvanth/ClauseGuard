@@ -83,39 +83,39 @@ export function ProcessingStatusPipeline({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-surface-border bg-surface/95 backdrop-blur-md p-5 sm:p-6 shadow-2xl relative overflow-hidden transition-all duration-300",
+        "rounded-2xl border border-[#E7E5DF] bg-white p-5 sm:p-6 shadow-paper-lift relative overflow-hidden transition-all duration-300",
         variant === "card" && "max-w-2xl mx-auto",
         className
       )}
     >
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-surface-border/80">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E7E5DF]">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#15803D] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#14532D]" />
             </span>
-            <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-semibold">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-[#14532D] font-semibold">
               Live Pipeline Active
             </span>
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
+          <h3 className="text-base sm:text-lg font-bold text-[#1C1917] tracking-tight">
             {title}
           </h3>
-          <p className="text-xs text-zinc-400 mt-0.5">{subtitle}</p>
+          <p className="text-xs text-[#57534E] mt-0.5">{subtitle}</p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto bg-surface-subtle border border-surface-border px-3 py-1.5 rounded-lg text-xs font-mono text-zinc-300">
+        <div className="flex items-center gap-2 self-start sm:self-auto bg-[#F4F2EC] border border-[#E7E5DF] px-3 py-1.5 rounded-lg text-xs font-mono text-[#1C1917]">
           <span>Stage {currentIndex + 1} of 5</span>
-          <span className="text-emerald-400 font-semibold">({progressPercent}%)</span>
+          <span className="text-[#14532D] font-semibold">({progressPercent}%)</span>
         </div>
       </div>
 
       {/* Progress Bar Track */}
-      <div className="w-full bg-zinc-800/80 h-1.5 rounded-full overflow-hidden my-5">
+      <div className="w-full bg-[#F4F2EC] h-1.5 rounded-full overflow-hidden my-5 border border-[#E7E5DF]/60">
         <div
-          className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 rounded-full transition-all duration-500 ease-out"
+          className="h-full bg-gradient-to-r from-[#14532D] to-[#15803D] rounded-full transition-all duration-500 ease-out"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
@@ -134,26 +134,26 @@ export function ProcessingStatusPipeline({
               className={cn(
                 "flex flex-col items-center sm:items-start p-2.5 rounded-xl border text-center sm:text-left transition-all duration-300",
                 isCurrent &&
-                  "bg-emerald-500/10 border-emerald-500/40 shadow-subtle-glow",
+                  "bg-[#F0FDF4] border-[#BBF7D0] shadow-paper",
                 isDone &&
-                  "bg-surface-subtle/80 border-surface-border text-zinc-300",
+                  "bg-[#F4F2EC]/80 border-[#E7E5DF] text-[#1C1917]",
                 isPending &&
-                  "bg-surface-subtle/30 border-surface-border/40 text-zinc-600 opacity-60"
+                  "bg-[#F9F8F5] border-[#E7E5DF]/70 text-[#78716C] opacity-70"
               )}
             >
               <div className="flex items-center gap-2 mb-1.5">
                 <div
                   className={cn(
                     "w-6 h-6 rounded-lg flex items-center justify-center text-xs transition-colors",
-                    isCurrent && "bg-emerald-500 text-zinc-950 font-bold",
-                    isDone && "bg-emerald-500/20 text-emerald-400",
-                    isPending && "bg-zinc-800 text-zinc-500"
+                    isCurrent && "bg-[#14532D] text-white font-bold",
+                    isDone && "bg-[#DCFCE7] text-[#15803D]",
+                    isPending && "bg-[#EDEAE2] text-[#78716C]"
                   )}
                 >
                   {isCurrent ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : isDone ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D]" />
                   ) : (
                     <Icon className="w-3.5 h-3.5" />
                   )}
@@ -161,15 +161,15 @@ export function ProcessingStatusPipeline({
                 <span
                   className={cn(
                     "text-xs font-semibold",
-                    isCurrent && "text-emerald-300",
-                    isDone && "text-zinc-200",
-                    isPending && "text-zinc-500"
+                    isCurrent && "text-[#14532D]",
+                    isDone && "text-[#1C1917]",
+                    isPending && "text-[#78716C]"
                   )}
                 >
                   {stage.label}
                 </span>
               </div>
-              <span className="text-[10px] text-zinc-400 leading-tight hidden sm:block">
+              <span className="text-[10px] text-[#57534E] leading-tight hidden sm:block">
                 {stage.description}
               </span>
             </div>

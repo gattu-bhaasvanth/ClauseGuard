@@ -19,15 +19,15 @@ export default function TransactionErrorBoundary({
 
   return (
     <div className="max-w-2xl mx-auto py-12 px-4">
-      <Card className="p-6 border-rose-500/30 bg-surface space-y-4 text-center">
-        <div className="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mx-auto text-rose-400">
+      <Card className="p-6 border-[#FECACA] bg-white space-y-4 text-center">
+        <div className="w-12 h-12 rounded-full bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center mx-auto text-[#B91C1C]">
           <AlertTriangle className="w-6 h-6" />
         </div>
         <div>
-          <h2 className="text-base font-semibold text-zinc-100">
+          <h2 className="text-base font-semibold text-[#1C1917]">
             Unable to Display Transaction Intelligence
           </h2>
-          <p className="text-xs text-zinc-400 mt-1 max-w-md mx-auto">
+          <p className="text-xs text-[#57534E] mt-1 max-w-md mx-auto">
             {error?.message || "An unexpected error occurred while loading this transaction."}
           </p>
         </div>

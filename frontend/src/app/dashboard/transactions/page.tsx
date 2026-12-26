@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import Link from "next/link";
 import { Search, Loader2, RotateCw, X } from "lucide-react";
 import { Transaction } from "@/types/transaction";
 import { fetchTransactions } from "@/lib/api";
@@ -35,7 +34,6 @@ export default function TransactionsListPage() {
     loadTransactions();
   }, [loadTransactions]);
 
-  // Comprehensive multi-field client-side search over persisted transactions
   const filteredTransactions = useMemo(() => {
     if (!searchTerm.trim()) return allTransactions;
     const q = searchTerm.trim().toLowerCase();
@@ -60,21 +58,21 @@ export default function TransactionsListPage() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-surface-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E7E5DF]">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-white">
+            <h1 className="text-2xl font-bold tracking-tight text-[#1C1917]">
               Property Transactions
             </h1>
             {!loading && (
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]">
                 {searchTerm.trim()
                   ? `${filteredTransactions.length} of ${allTransactions.length} found`
                   : `${allTransactions.length} workspaces`}
               </span>
             )}
           </div>
-          <p className="text-xs text-zinc-400 mt-1">
+          <p className="text-xs text-[#57534E] mt-1">
             Manage your property document bundles and review multi-document audit reports
           </p>
         </div>
@@ -85,7 +83,7 @@ export default function TransactionsListPage() {
             size="sm"
             onClick={() => loadTransactions(true)}
             disabled={loading || refreshing}
-            className="h-8 text-xs text-zinc-400 hover:text-zinc-200 gap-1.5"
+            className="h-8 text-xs gap-1.5"
             title="Refresh transaction list from database"
           >
             <RotateCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
@@ -97,18 +95,18 @@ export default function TransactionsListPage() {
       {/* Filter / Search Bar */}
       <div className="flex items-center gap-3">
         <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#78716C] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by project name, developer, or unit number (e.g., 'Maple Heights', 'Northstar', 'B-904')..."
-            className="w-full pl-9 pr-9 py-2 rounded-lg bg-surface border border-surface-border text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+            placeholder="Search by project name, developer, or unit number..."
+            className="w-full pl-9 pr-9 py-2 rounded-lg bg-white border border-[#E7E5DF] text-xs text-[#1C1917] placeholder:text-[#78716C] shadow-sm focus:outline-none focus:border-[#14532D] transition-colors"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-[#1C1917] transition-colors"
               title="Clear search"
             >
               <X className="w-3.5 h-3.5" />
@@ -117,14 +115,13 @@ export default function TransactionsListPage() {
         </div>
       </div>
 
-      {/* Transactions Table or Loading State */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20 rounded-xl bg-surface border border-surface-border">
-          <Loader2 className="w-6 h-6 text-emerald-400 animate-spin mb-3" />
-          <p className="text-xs font-medium text-zinc-300">
+        <div className="flex flex-col items-center justify-center py-20 rounded-xl bg-white border border-[#E7E5DF] shadow-paper">
+          <Loader2 className="w-6 h-6 text-[#14532D] animate-spin mb-3" />
+          <p className="text-xs font-medium text-[#1C1917]">
             Loading property transaction workspaces...
           </p>
-          <p className="text-[11px] text-zinc-500 mt-1">
+          <p className="text-[11px] text-[#78716C] mt-1">
             Querying persistent transaction bundles from local database
           </p>
         </div>

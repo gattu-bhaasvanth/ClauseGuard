@@ -2,16 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  FileText,
-  Shield,
-  Layers,
-  Sparkles,
-  Info,
-  Maximize2,
-  Split,
-} from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { MOCK_SKYVIEW_TRANSACTION } from "@/mock/demoData";
 import { ClauseItem } from "@/types/transaction";
 import { DocumentViewerMock } from "@/components/analysis/DocumentViewerMock";
@@ -57,7 +48,7 @@ export default function DocumentAnalysisPage({
           if (typeof window !== "undefined") {
             const proj = res.property?.project || res.property?.projectName || "";
             const unt = res.property?.unit || res.property?.unitNumber || "";
-            const title = proj && unt ? `${proj} — ${unt}` : (res.title || "Custom Transaction");
+            const title = proj && unt ? `${proj} — ${unt}` : res.title || "Custom Transaction";
             window.dispatchEvent(new CustomEvent("cg-tx-loaded", { detail: { id: res.id, title } }));
           }
         } else if (transactionId === "skyview-a1204") {
@@ -126,8 +117,8 @@ export default function DocumentAnalysisPage({
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center space-y-3">
-          <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs text-zinc-400">Loading analysis workspace...</p>
+          <div className="w-8 h-8 border-2 border-[#14532D] border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs text-[#57534E]">Loading analysis workspace...</p>
         </div>
       </div>
     );
@@ -138,23 +129,23 @@ export default function DocumentAnalysisPage({
   return (
     <div className="space-y-4">
       {/* Top Breadcrumb & Navigation Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-surface-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E7E5DF]">
         <div className="flex items-center gap-3">
           <Link href={`/dashboard/transactions/${transaction.id}`}>
-            <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-zinc-400 hover:text-white">
+            <Button variant="ghost" size="sm" className="h-8 gap-1.5">
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Overview</span>
             </Button>
           </Link>
-          <div className="h-4 w-px bg-surface-border hidden sm:block" />
+          <div className="h-4 w-px bg-[#E7E5DF] hidden sm:block" />
           <div>
-            <h1 className="text-sm font-bold text-white flex items-center gap-2">
-              <span>Document Analysis & Redline Studio</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-subtle border border-surface-border text-emerald-400">
+            <h1 className="text-sm font-bold text-[#1C1917] flex items-center gap-2">
+              <span>Document Analysis &amp; Redline Studio</span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F0FDF4] border border-[#BBF7D0] text-[#14532D]">
                 Cross-Document Intelligence
               </span>
             </h1>
-            <span className="text-[11px] text-zinc-400">
+            <span className="text-[11px] text-[#57534E]">
               {transaction.title} • {transaction.documents?.[0]?.fileName || "Document"}
             </span>
           </div>
@@ -163,7 +154,7 @@ export default function DocumentAnalysisPage({
         {/* Remediation & Verification Indicators */}
         <div className="flex items-center gap-2">
           {remediatedCount > 0 && (
-            <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+            <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-[#F0FDF4] border border-[#BBF7D0] text-[#15803D] font-semibold">
               {remediatedCount} of {clauses.length} Clauses Remediated
             </span>
           )}
@@ -171,9 +162,8 @@ export default function DocumentAnalysisPage({
         </div>
       </div>
 
-      {/* SPLIT-PANE WORKSPACE: Left = Document Viewer & Diff Canvas, Right = Analysis & Evidence */}
+      {/* SPLIT-PANE WORKSPACE */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[750px]">
-        {/* LEFT PANE: Document Viewer & Cross-Document Diff Canvas (7 Columns on large screens) */}
         <div className="lg:col-span-7 h-[700px] lg:h-full flex flex-col">
           <DocumentViewerMock
             activeClauseId={selectedClause?.id || ""}
@@ -189,10 +179,8 @@ export default function DocumentAnalysisPage({
           />
         </div>
 
-        {/* RIGHT PANE: Analysis Panel & Evidence Drawer (5 Columns on large screens) */}
         <div className="lg:col-span-5 flex flex-col gap-4">
-          {/* Top Half of Right Pane: Clause Findings List */}
-          <div className="h-[360px] p-4 rounded-xl bg-surface border border-surface-border overflow-hidden flex flex-col">
+          <div className="h-[360px] p-4 rounded-xl bg-white border border-[#E7E5DF] shadow-paper overflow-hidden flex flex-col">
             <ClauseList
               clauses={clauses}
               selectedClauseId={selectedClause?.id || ""}
@@ -201,7 +189,6 @@ export default function DocumentAnalysisPage({
             />
           </div>
 
-          {/* Bottom Half of Right Pane: Selected Evidence Inspector & Redlining Studio */}
           <div className="flex-1">
             {selectedClause ? (
               <EvidenceDrawer
@@ -212,7 +199,7 @@ export default function DocumentAnalysisPage({
                 onAcceptRedline={handleAcceptRedline}
               />
             ) : (
-              <div className="p-6 rounded-xl bg-surface border border-surface-border text-center text-xs text-zinc-400">
+              <div className="p-6 rounded-xl bg-white border border-[#E7E5DF] shadow-paper text-center text-xs text-[#57534E]">
                 Select a clause to inspect findings and evidence.
               </div>
             )}
@@ -227,7 +214,6 @@ export default function DocumentAnalysisPage({
         onClose={() => setIsInspectorOpen(false)}
       />
 
-      {/* Bottom informational disclaimer */}
       <LegalDisclaimerNotice variant="compact" />
     </div>
   );

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const frontendRoot = path.resolve(__dirname, "..");
+const frontendRoot = path.resolve(__dirname, "../../frontend");
 
 describe("Transaction Persistence, Listing & Search Integration Tests", () => {
   it("1. TransactionsListPage fetches transactions dynamically via API and not from static mock", () => {

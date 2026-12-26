@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const frontendRoot = path.resolve(__dirname, "..");
+const frontendRoot = path.resolve(__dirname, "../../frontend");
 
 describe("Phase 2: Legal Redlining & Cross-Document Evidence Studio Tests", () => {
   test("1. redlineData.ts defines 3 negotiation postures and cross-document discrepancy catalog", async () => {

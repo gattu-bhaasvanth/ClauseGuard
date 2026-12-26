@@ -23,8 +23,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark scroll-smooth">
-      <body className="min-h-screen bg-background text-foreground antialiased selection:bg-emerald-500/20 selection:text-emerald-300 relative">
+    <html lang="en" className="scroll-smooth">
+      <body className="min-h-screen bg-[#F9F8F5] text-[#1C1917] antialiased selection:bg-[#14532D]/15 selection:text-[#14532D] relative">
         <AmbientBackground />
         {children}
       </body>

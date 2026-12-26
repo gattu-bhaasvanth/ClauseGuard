@@ -1,16 +1,8 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import {
-  UploadCloud,
-  FileText,
-  Trash2,
-  CheckCircle2,
-  AlertCircle,
-  FileCheck,
-} from "lucide-react";
+import { UploadCloud, FileText, Trash2 } from "lucide-react";
 import { DocumentType } from "@/types/transaction";
-import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
@@ -117,8 +109,8 @@ export function DocumentDropzone({
         className={cn(
           "border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center",
           isDragging
-            ? "border-emerald-500 bg-emerald-500/5 scale-[0.99]"
-            : "border-surface-border bg-surface-subtle/50 hover:border-zinc-600 hover:bg-surface-subtle"
+            ? "border-[#14532D] bg-[#F0FDF4] scale-[0.99]"
+            : "border-[#D6D3CB] bg-[#F9F8F5] hover:border-[#14532D]/60 hover:bg-[#F4F2EC]/80"
         )}
       >
         <input
@@ -130,20 +122,20 @@ export function DocumentDropzone({
           className="hidden"
         />
 
-        <div className="w-12 h-12 rounded-xl bg-zinc-800/80 border border-zinc-700/80 flex items-center justify-center text-zinc-300 mb-3 shadow-inner">
-          <UploadCloud className="w-6 h-6 text-emerald-400" />
+        <div className="w-12 h-12 rounded-xl bg-white border border-[#E7E5DF] flex items-center justify-center text-[#14532D] mb-3 shadow-paper">
+          <UploadCloud className="w-6 h-6 text-[#14532D]" />
         </div>
 
-        <h3 className="text-sm font-semibold text-zinc-100">
+        <h3 className="text-sm font-semibold text-[#1C1917]">
           Drop your transaction documents here
         </h3>
-        <p className="text-xs text-zinc-400 mt-1 max-w-sm">
+        <p className="text-xs text-[#57534E] mt-1 max-w-sm">
           Select or drag multiple PDFs belonging to this property transaction. ClauseGuard will analyze them together.
         </p>
 
         {/* Supported Document Tags */}
         <div className="flex flex-wrap items-center justify-center gap-1.5 mt-4">
-          <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-semibold mr-1">
+          <span className="text-[10px] text-[#78716C] uppercase tracking-wider font-semibold mr-1">
             Supported:
           </span>
           {[
@@ -155,7 +147,7 @@ export function DocumentDropzone({
           ].map((tag) => (
             <span
               key={tag}
-              className="text-[10px] bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded border border-zinc-700/80 font-mono"
+              className="text-[10px] bg-white text-[#57534E] px-2 py-0.5 rounded border border-[#E7E5DF] font-mono"
             >
               {tag}
             </span>
@@ -167,10 +159,10 @@ export function DocumentDropzone({
       {selectedFiles.length > 0 && (
         <Card className="p-4">
           <div className="flex items-center justify-between mb-3 text-xs">
-            <span className="font-semibold text-zinc-300">
+            <span className="font-semibold text-[#1C1917]">
               Selected Documents ({selectedFiles.length})
             </span>
-            <span className="text-[11px] text-zinc-400">
+            <span className="text-[11px] text-[#78716C]">
               Tag document types accurately for cross-verification
             </span>
           </div>
@@ -179,31 +171,29 @@ export function DocumentDropzone({
             {selectedFiles.map((fileItem) => (
               <div
                 key={fileItem.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-surface-subtle border border-surface-border text-xs"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-[#F9F8F5] border border-[#E7E5DF] text-xs"
               >
-                {/* File info */}
                 <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <div className="w-8 h-8 rounded bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-400 flex-shrink-0">
-                    <FileText className="w-4 h-4 text-emerald-400" />
+                  <div className="w-8 h-8 rounded bg-white border border-[#E7E5DF] flex items-center justify-center flex-shrink-0">
+                    <FileText className="w-4 h-4 text-[#14532D]" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-zinc-200 truncate">
+                    <p className="font-medium text-[#1C1917] truncate">
                       {fileItem.name}
                     </p>
-                    <span className="text-[10px] text-zinc-400 font-mono">
+                    <span className="text-[10px] text-[#78716C] font-mono">
                       {fileItem.sizeFormatted} • Status: Ready
                     </span>
                   </div>
                 </div>
 
-                {/* Document Type Selector & Delete */}
                 <div className="flex items-center gap-2">
                   <select
                     value={fileItem.documentType}
                     onChange={(e) =>
                       updateType(fileItem.id, e.target.value as DocumentType)
                     }
-                    className="h-8 px-2.5 rounded bg-zinc-900 border border-zinc-700 text-xs text-zinc-200 focus:outline-none focus:border-emerald-500"
+                    className="h-8 px-2.5 rounded bg-white border border-[#E7E5DF] text-xs text-[#1C1917] focus:outline-none focus:border-[#14532D]"
                   >
                     {DOCUMENT_TYPE_LABELS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -214,7 +204,7 @@ export function DocumentDropzone({
 
                   <button
                     onClick={() => removeFile(fileItem.id)}
-                    className="p-1.5 text-zinc-400 hover:text-rose-400 rounded hover:bg-zinc-800 transition-colors"
+                    className="p-1.5 text-[#78716C] hover:text-[#B91C1C] rounded hover:bg-[#FEF2F2] transition-colors"
                     title="Remove file"
                   >
                     <Trash2 className="w-4 h-4" />

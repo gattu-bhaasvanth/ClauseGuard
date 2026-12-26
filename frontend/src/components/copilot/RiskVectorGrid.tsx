@@ -3,6 +3,7 @@
 import React from "react";
 import { RiskVectorItem } from "@/types/copilot";
 import { AlertTriangle, ShieldAlert, Clock, Maximize2, FileCheck2 } from "lucide-react";
+import { TiltCard } from "@/components/motion/TiltCard";
 
 interface RiskVectorGridProps {
   riskVectors: RiskVectorItem[];
@@ -10,11 +11,11 @@ interface RiskVectorGridProps {
 }
 
 const VECTOR_ICONS: Record<string, React.ReactNode> = {
-  financial_exposure: <AlertTriangle className="w-5 h-5 text-rose-400" />,
-  contractual_asymmetry: <ShieldAlert className="w-5 h-5 text-rose-400" />,
-  timeline_delivery: <Clock className="w-5 h-5 text-amber-400" />,
-  dimensional_variance: <Maximize2 className="w-5 h-5 text-amber-400" />,
-  document_completeness: <FileCheck2 className="w-5 h-5 text-blue-400" />,
+  financial_exposure: <AlertTriangle className="w-5 h-5 text-[#B91C1C]" />,
+  contractual_asymmetry: <ShieldAlert className="w-5 h-5 text-[#B91C1C]" />,
+  timeline_delivery: <Clock className="w-5 h-5 text-[#B45309]" />,
+  dimensional_variance: <Maximize2 className="w-5 h-5 text-[#B45309]" />,
+  document_completeness: <FileCheck2 className="w-5 h-5 text-[#14532D]" />,
 };
 
 const PLAIN_VECTOR_NAMES: Record<string, string> = {
@@ -27,20 +28,20 @@ const PLAIN_VECTOR_NAMES: Record<string, string> = {
 
 const SEVERITY_COLORS: Record<string, { badge: string; border: string }> = {
   CRITICAL: {
-    badge: "bg-rose-500/10 text-rose-400 border-rose-500/20",
-    border: "border-rose-500/30 hover:border-rose-500/50",
+    badge: "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]",
+    border: "border-[#FECACA]",
   },
   HIGH: {
-    badge: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-    border: "border-amber-500/30 hover:border-amber-500/50",
+    badge: "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]",
+    border: "border-[#FECACA]",
   },
   MEDIUM: {
-    badge: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
-    border: "border-yellow-500/30 hover:border-yellow-500/50",
+    badge: "bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]",
+    border: "border-[#FDE68A]",
   },
   LOW: {
-    badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-    border: "border-emerald-500/30 hover:border-emerald-500/50",
+    badge: "bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]",
+    border: "border-[#BBF7D0]",
   },
 };
 
@@ -52,7 +53,7 @@ export const RiskVectorGrid: React.FC<RiskVectorGridProps> = ({
 
   if (vectors.length === 0) {
     return (
-      <div className="p-4 rounded-xl bg-[#111622]/80 border border-zinc-800 text-center text-xs text-zinc-400">
+      <div className="p-4 rounded-xl bg-white border border-[#E7E5DF] shadow-paper text-center text-xs text-[#57534E]">
         No major risks flagged across these review areas.
       </div>
     );
@@ -62,68 +63,69 @@ export const RiskVectorGrid: React.FC<RiskVectorGridProps> = ({
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3.5">
       {vectors.map((v) => {
         const colors = SEVERITY_COLORS[v.riskLevel] || SEVERITY_COLORS.MEDIUM;
-        const icon = VECTOR_ICONS[v.id] || <AlertTriangle className="w-5 h-5 text-amber-400" />;
+        const icon = VECTOR_ICONS[v.id] || <AlertTriangle className="w-5 h-5 text-[#B45309]" />;
         const displayName = PLAIN_VECTOR_NAMES[v.id] || v.name;
 
         return (
-          <div
-            key={v.id}
-            onClick={() => onSelectVector?.(v.id)}
-            className={`flex flex-col justify-between p-4 rounded-xl bg-[#111622]/80 border ${colors.border} transition-all duration-200 ease-out hover:bg-[#141b2b] hover:-translate-y-0.5 hover:shadow-lg cursor-pointer group`}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onSelectVector?.(v.id);
-              }
-            }}
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-2.5">
-                <div className="p-2 rounded-lg bg-zinc-900/80 border border-zinc-800 group-hover:scale-105 transition-transform">
-                  {icon}
+          <TiltCard key={v.id} maxTilt={3} className={`h-full ${colors.border}`}>
+            <div
+              onClick={() => onSelectVector?.(v.id)}
+              className="flex flex-col justify-between p-4 h-full cursor-pointer group"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelectVector?.(v.id);
+                }
+              }}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <div className="p-2 rounded-lg bg-[#F9F8F5] border border-[#E7E5DF] group-hover:scale-105 transition-transform">
+                    {icon}
+                  </div>
+                  <span
+                    className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${colors.badge}`}
+                  >
+                    {v.riskLevel}
+                  </span>
                 </div>
-                <span
-                  className={`text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full border ${colors.badge}`}
-                >
-                  {v.riskLevel}
-                </span>
+                <h4 className="text-sm font-semibold text-[#1C1917] mb-1.5 leading-snug group-hover:text-[#14532D] transition-colors">
+                  {displayName}
+                </h4>
+                <p className="text-xs text-[#57534E] leading-relaxed line-clamp-3">
+                  {v.primaryConcern}
+                </p>
               </div>
-              <h4 className="text-sm font-semibold text-zinc-100 mb-1.5 leading-snug group-hover:text-emerald-400 transition-colors">
-                {displayName}
-              </h4>
-              <p className="text-xs text-zinc-400 leading-relaxed line-clamp-3">
-                {v.primaryConcern}
-              </p>
-            </div>
 
-            <div className="mt-4 pt-3 border-t border-zinc-800/80">
-              {v.quantifiedStat && (
-                <div className="text-[11px] font-mono text-zinc-300 bg-zinc-900/60 px-2 py-1 rounded border border-zinc-800/60 mb-2 truncate">
-                  {v.quantifiedStat}
+              <div className="mt-4 pt-3 border-t border-[#E7E5DF]">
+                {v.quantifiedStat && (
+                  <div className="text-[11px] font-mono text-[#1C1917] bg-[#F9F8F5] px-2 py-1 rounded border border-[#E7E5DF] mb-2 truncate">
+                    {v.quantifiedStat}
+                  </div>
+                )}
+                <div className="flex items-center justify-between text-xs text-[#57534E]">
+                  <span>Safety Score</span>
+                  <span className="font-mono font-semibold text-[#1C1917]">
+                    {v.score}/100
+                  </span>
                 </div>
-              )}
-              <div className="flex items-center justify-between text-xs text-zinc-400">
-                <span>Safety Score</span>
-                <span className="font-mono font-medium text-zinc-200">
-                  {v.score}/100
-                </span>
-              </div>
-              <div className="w-full bg-zinc-800/70 h-1.5 rounded-full overflow-hidden mt-1.5">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    v.score >= 70
-                      ? "bg-emerald-500"
-                      : v.score >= 50
-                      ? "bg-amber-500"
-                      : "bg-rose-500"
-                  }`}
-                  style={{ width: `${Math.max(8, v.score)}%` }}
-                />
+                <div className="w-full bg-[#F4F2EC] h-1.5 rounded-full overflow-hidden mt-1.5 border border-[#E7E5DF]/70">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      v.score >= 70
+                        ? "bg-[#15803D]"
+                        : v.score >= 50
+                        ? "bg-[#B45309]"
+                        : "bg-[#B91C1C]"
+                    }`}
+                    style={{ width: `${Math.max(8, v.score)}%` }}
+                  />
+                </div>
               </div>
             </div>
-          </div>
+          </TiltCard>
         );
       })}
     </div>

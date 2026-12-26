@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import { AlertTriangle, Clock, ArrowRight } from "lucide-react";
-
+import { AlertTriangle, ArrowRight } from "lucide-react";
 import { TimelineEvent } from "@/types/copilot";
 
 interface TimelineConflictAlertProps {
@@ -36,16 +35,17 @@ export const TimelineConflictAlert: React.FC<TimelineConflictAlertProps> = ({
   }
 
   return (
-    <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="p-4 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="flex items-start gap-3">
-        <div className="p-2 rounded-lg bg-amber-500/20 text-amber-300 shrink-0">
+        <div className="p-2 rounded-lg bg-white border border-[#FDE68A] text-[#B45309] shrink-0">
           <AlertTriangle className="w-5 h-5" />
         </div>
         <div>
-          <h4 className="text-sm font-semibold text-amber-200">
-            {conflictingEventsCount} Critical Handover Timeline {conflictingEventsCount === 1 ? "Discrepancy" : "Discrepancies"} Detected
+          <h4 className="text-sm font-semibold text-[#1C1917]">
+            {conflictingEventsCount} Critical Handover Timeline{" "}
+            {conflictingEventsCount === 1 ? "Discrepancy" : "Discrepancies"} Detected
           </h4>
-          <p className="text-xs text-amber-300/80 mt-0.5 leading-relaxed">
+          <p className="text-xs text-[#57534E] mt-0.5 leading-relaxed">
             {alertText}
           </p>
         </div>
@@ -54,7 +54,7 @@ export const TimelineConflictAlert: React.FC<TimelineConflictAlertProps> = ({
       {onExploreConflicts && (
         <button
           onClick={onExploreConflicts}
-          className="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/30 font-medium text-xs transition-colors flex items-center gap-1.5 self-start sm:self-auto"
+          className="shrink-0 px-3 py-1.5 rounded-lg bg-white hover:bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] font-semibold text-xs transition-colors flex items-center gap-1.5 self-start sm:self-auto"
         >
           <span>Filter Conflicts</span>
           <ArrowRight className="w-3.5 h-3.5" />

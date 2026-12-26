@@ -6,7 +6,7 @@ import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const frontendRoot = path.resolve(__dirname, "..");
+const frontendRoot = path.resolve(__dirname, "../../frontend");
 
 describe("Phase 4: Global Cmd+K Command Palette, Automated Negotiation Dossier & Executive Polish Tests", () => {
   it("1. commandPaletteStore.ts and CommandPalette.tsx exist with full accessibility and shortcuts", () => {

@@ -9,8 +9,9 @@ export function Card({ className, hover = false, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        "rounded-xl border border-surface-border bg-surface shadow-card transition-all duration-200 ease-out",
-        hover && "hover:border-zinc-700/90 hover:bg-surface-subtle hover:shadow-lg hover:shadow-black/20 hover:-translate-y-0.5",
+        "rounded-xl border border-[#E7E5DF] bg-white text-[#1C1917] shadow-paper transition-all duration-200 ease-out",
+        hover &&
+          "hover:border-[#D6D3CB] hover:shadow-paper-lift hover:-translate-y-0.5",
         className
       )}
       {...props}
@@ -37,7 +38,7 @@ export function CardTitle({
   return (
     <h3
       className={cn(
-        "text-base font-semibold text-zinc-100 tracking-tight leading-none",
+        "text-base font-semibold text-[#1C1917] tracking-tight leading-none",
         className
       )}
       {...props}
@@ -51,7 +52,7 @@ export function CardDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn("text-xs text-zinc-400 leading-relaxed", className)}
+      className={cn("text-xs text-[#57534E] leading-relaxed", className)}
       {...props}
     />
   );
@@ -71,7 +72,7 @@ export function CardFooter({
   return (
     <div
       className={cn(
-        "flex items-center p-5 pt-0 border-t border-surface-border/60 mt-4",
+        "flex items-center p-5 pt-0 border-t border-[#E7E5DF] mt-4",
         className
       )}
       {...props}

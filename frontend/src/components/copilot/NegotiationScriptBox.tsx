@@ -351,28 +351,28 @@ Allottee / Purchaser`;
   // If simple script is passed and no detailed dossier requested, render lightweight box with upgrade toggle
   if (script && !dossierData && activeTab === "rider") {
     return (
-      <div className="p-4 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-3">
+      <div className="p-4 rounded-xl bg-white border border-[#E7E5DF] shadow-paper space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
-            <MessageSquareCode className="w-4 h-4 text-emerald-400" />
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1C1917]">
+            <MessageSquareCode className="w-4 h-4 text-[#14532D]" />
             <span>Recommended Builder Amendment Language:</span>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveTab("notice")}
-              className="text-[11px] text-emerald-400 hover:underline flex items-center gap-1"
+              className="text-[11px] text-[#14532D] font-semibold hover:underline flex items-center gap-1"
             >
               <Sparkles className="w-3 h-3" />
               <span>Full Demand Dossier</span>
             </button>
             <button
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-emerald-400 transition-colors px-2 py-1 rounded bg-zinc-800/80 hover:bg-zinc-800 border border-zinc-700/60"
+              className="inline-flex items-center gap-1.5 text-xs text-[#57534E] hover:text-[#14532D] transition-colors px-2 py-1 rounded bg-[#F4F2EC] hover:bg-[#EDEAE2] border border-[#E7E5DF]"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-emerald-400">Copied</span>
+                  <Check className="w-3.5 h-3.5 text-[#15803D]" />
+                  <span className="text-[#15803D]">Copied</span>
                 </>
               ) : (
                 <>
@@ -384,10 +384,10 @@ Allottee / Purchaser`;
           </div>
         </div>
 
-        <div className="p-3 rounded-lg bg-zinc-950/80 border border-zinc-800/80 text-xs font-mono text-zinc-300 leading-relaxed whitespace-pre-wrap select-all">
+        <div className="p-3 rounded-lg bg-[#F9F8F5] border border-[#E7E5DF] text-xs font-mono text-[#1C1917] leading-relaxed whitespace-pre-wrap select-all">
           {script}
         </div>
-        <p className="text-[11px] text-zinc-400">
+        <p className="text-[11px] text-[#57534E]">
           Submit this specific draft rider clause to the developer or your conveyance attorney to request pre-signing revision.
         </p>
       </div>
@@ -395,23 +395,23 @@ Allottee / Purchaser`;
   }
 
   return (
-    <div className="rounded-2xl bg-[#0d1017] border border-zinc-800 shadow-2xl overflow-hidden flex flex-col">
+    <div className="rounded-2xl bg-white border border-[#E7E5DF] shadow-paper-lift overflow-hidden flex flex-col">
       {/* Dossier Header */}
-      <div className="p-5 border-b border-zinc-800 bg-gradient-to-r from-[#111520] via-[#0f131c] to-[#0d1017] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 border-b border-[#E7E5DF] bg-[#F9F8F5] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold uppercase tracking-wider">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0] font-semibold uppercase tracking-wider">
               Automated Negotiation Dossier
             </span>
-            <span className="text-xs text-zinc-500 font-mono">
+            <span className="text-xs text-[#78716C] font-mono">
               RERA Compliant Redline
             </span>
           </div>
-          <h3 className="text-base font-bold text-zinc-100 flex items-center gap-2">
-            <Scale className="w-4 h-4 text-emerald-400" />
-            <span>Developer Demand & Statutory Redline Notice</span>
+          <h3 className="text-base font-bold text-[#1C1917] flex items-center gap-2">
+            <Scale className="w-4 h-4 text-[#14532D]" />
+            <span>Developer Demand &amp; Statutory Redline Notice</span>
           </h3>
-          <p className="text-xs text-zinc-400 mt-0.5">
+          <p className="text-xs text-[#57534E] mt-0.5">
             Auto-compiled legal communication citing exact clause numbers, page references, and RERA sections.
           </p>
         </div>
@@ -420,7 +420,7 @@ Allottee / Purchaser`;
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs transition-all active:scale-95 shadow-md shadow-emerald-500/10"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#14532D] hover:bg-[#0F3F22] text-white font-semibold text-xs transition-all active:scale-95 shadow-sm"
           >
             {copied ? (
               <>
@@ -437,7 +437,7 @@ Allottee / Purchaser`;
 
           <button
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-xs font-medium transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#F4F2EC] text-[#1C1917] border border-[#E7E5DF] text-xs font-medium transition-all"
             title="Download text file"
           >
             <Download className="w-3.5 h-3.5" />
@@ -446,7 +446,7 @@ Allottee / Purchaser`;
 
           <button
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-xs font-medium transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#F4F2EC] text-[#1C1917] border border-[#E7E5DF] text-xs font-medium transition-all"
             title="Print or Save as PDF"
           >
             <Printer className="w-3.5 h-3.5" />
@@ -456,7 +456,7 @@ Allottee / Purchaser`;
           {onClose && (
             <button
               onClick={onClose}
-              className="text-zinc-400 hover:text-zinc-100 p-1.5 rounded-lg hover:bg-zinc-800 ml-1"
+              className="text-[#57534E] hover:text-[#1C1917] p-1.5 rounded-lg hover:bg-[#F4F2EC] ml-1"
               aria-label="Close"
             >
               ✕
@@ -466,17 +466,17 @@ Allottee / Purchaser`;
       </div>
 
       {/* Control Strip: Tone Switcher & Customizer */}
-      <div className="p-4 border-b border-zinc-800/80 bg-[#10141e] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 border-b border-[#E7E5DF] bg-white flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Tone Selector */}
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-zinc-400 font-medium mr-1">Tone:</span>
-          <div className="inline-flex p-1 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-medium">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-xs text-[#57534E] font-medium mr-1">Tone:</span>
+          <div className="inline-flex p-1 rounded-xl bg-[#F4F2EC] border border-[#E7E5DF] text-xs font-medium">
             <button
               onClick={() => setTone("legal")}
               className={`px-3 py-1 rounded-lg transition-all ${
                 tone === "legal"
-                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-[#14532D] text-white shadow-sm"
+                  : "text-[#57534E] hover:text-[#1C1917]"
               }`}
             >
               Formal Legal Demand
@@ -485,8 +485,8 @@ Allottee / Purchaser`;
               onClick={() => setTone("executive")}
               className={`px-3 py-1 rounded-lg transition-all ${
                 tone === "executive"
-                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-[#14532D] text-white shadow-sm"
+                  : "text-[#57534E] hover:text-[#1C1917]"
               }`}
             >
               Executive Memo
@@ -495,8 +495,8 @@ Allottee / Purchaser`;
               onClick={() => setTone("rera")}
               className={`px-3 py-1 rounded-lg transition-all ${
                 tone === "rera"
-                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-[#14532D] text-white shadow-sm"
+                  : "text-[#57534E] hover:text-[#1C1917]"
               }`}
             >
               RERA Section 18 Notice
@@ -510,8 +510,8 @@ Allottee / Purchaser`;
             onClick={() => setActiveTab("notice")}
             className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
               activeTab === "notice"
-                ? "bg-zinc-800 text-zinc-100 border border-zinc-700"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-[#F0FDF4] text-[#14532D] border border-[#BBF7D0]"
+                : "text-[#57534E] hover:text-[#1C1917]"
             }`}
           >
             Full Legal Demand ({activeFindings.length} Items)
@@ -520,8 +520,8 @@ Allottee / Purchaser`;
             onClick={() => setActiveTab("rider")}
             className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
               activeTab === "rider"
-                ? "bg-zinc-800 text-zinc-100 border border-zinc-700"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-[#F0FDF4] text-[#14532D] border border-[#BBF7D0]"
+                : "text-[#57534E] hover:text-[#1C1917]"
             }`}
           >
             Proposed Riders Only
@@ -529,40 +529,40 @@ Allottee / Purchaser`;
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-zinc-800">
+      <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#E7E5DF]">
         {/* Left Column: Scope Customizer & Item Checklist */}
-        <div className="p-4 space-y-4 bg-[#0a0d14]/60">
+        <div className="p-4 space-y-4 bg-[#F9F8F5]">
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2 flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Dossier Parties & Scope</span>
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#57534E] mb-2 flex items-center gap-1.5">
+              <User className="w-3.5 h-3.5 text-[#14532D]" />
+              <span>Dossier Parties &amp; Scope</span>
             </h4>
             <div className="space-y-2 text-xs">
               <div>
-                <label className="text-[11px] text-zinc-500 block mb-0.5">Purchaser / Allottee:</label>
+                <label className="text-[11px] text-[#78716C] block mb-0.5">Purchaser / Allottee:</label>
                 <input
                   type="text"
                   value={buyerName}
                   onChange={(e) => setBuyerName(e.target.value)}
-                  className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-emerald-500 text-xs"
+                  className="w-full bg-white border border-[#E7E5DF] rounded-lg px-2.5 py-1.5 text-[#1C1917] focus:outline-none focus:border-[#14532D] text-xs"
                 />
               </div>
               <div>
-                <label className="text-[11px] text-zinc-500 block mb-0.5">Developer Entity:</label>
+                <label className="text-[11px] text-[#78716C] block mb-0.5">Developer Entity:</label>
                 <input
                   type="text"
                   value={developerName}
                   onChange={(e) => setDeveloperName(e.target.value)}
-                  className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-emerald-500 text-xs"
+                  className="w-full bg-white border border-[#E7E5DF] rounded-lg px-2.5 py-1.5 text-[#1C1917] focus:outline-none focus:border-[#14532D] text-xs"
                 />
               </div>
               <div>
-                <label className="text-[11px] text-zinc-500 block mb-0.5">Unit Reference:</label>
+                <label className="text-[11px] text-[#78716C] block mb-0.5">Unit Reference:</label>
                 <input
                   type="text"
                   value={unitNumber}
                   onChange={(e) => setUnitNumber(e.target.value)}
-                  className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-emerald-500 text-xs"
+                  className="w-full bg-white border border-[#E7E5DF] rounded-lg px-2.5 py-1.5 text-[#1C1917] focus:outline-none focus:border-[#14532D] text-xs"
                 />
               </div>
             </div>
@@ -570,8 +570,8 @@ Allottee / Purchaser`;
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
-                <CheckSquare className="w-3.5 h-3.5 text-emerald-400" />
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#57534E] flex items-center gap-1.5">
+                <CheckSquare className="w-3.5 h-3.5 text-[#14532D]" />
                 <span>Included Statutory Grounds ({activeFindings.length})</span>
               </h4>
             </div>
@@ -585,26 +585,26 @@ Allottee / Purchaser`;
                     onClick={() => toggleFinding(finding.id)}
                     className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
                       isChecked
-                        ? "bg-zinc-900/90 border-emerald-500/40 text-zinc-200"
-                        : "bg-zinc-950/40 border-zinc-800 text-zinc-500 opacity-60"
+                        ? "bg-white border-[#BBF7D0] text-[#1C1917] shadow-sm"
+                        : "bg-[#F4F2EC]/60 border-[#E7E5DF] text-[#78716C] opacity-65"
                     }`}
                   >
                     <div className="flex items-start gap-2">
-                      <div className="mt-0.5 text-emerald-400 flex-shrink-0">
+                      <div className="mt-0.5 text-[#14532D] flex-shrink-0">
                         {isChecked ? (
                           <CheckSquare className="w-3.5 h-3.5" />
                         ) : (
-                          <Square className="w-3.5 h-3.5 text-zinc-600" />
+                          <Square className="w-3.5 h-3.5 text-[#A8A29E]" />
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-[11px] font-semibold text-zinc-200 truncate">
+                        <div className="text-[11px] font-semibold text-[#1C1917] truncate">
                           {finding.clauseTitle}
                         </div>
-                        <div className="text-[10px] text-zinc-400 font-mono mt-0.5">
+                        <div className="text-[10px] text-[#57534E] font-mono mt-0.5">
                           {finding.clauseNumber} • Page {finding.pageNumber}
                         </div>
-                        <div className="text-[10px] text-emerald-400 font-mono mt-0.5">
+                        <div className="text-[10px] text-[#15803D] font-mono mt-0.5 font-medium">
                           {finding.statutoryCitation.split("(")[0]}
                         </div>
                       </div>
@@ -616,19 +616,19 @@ Allottee / Purchaser`;
           </div>
         </div>
 
-        {/* Right Column: Live Formatted Legal Preview Canvas */}
-        <div className="lg:col-span-2 p-5 bg-[#090c12]">
+        {/* Right Column: Live Formatted Legal Paper Preview Canvas */}
+        <div className="lg:col-span-2 p-5 bg-[#F4F2EC]/55">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-mono text-zinc-400 flex items-center gap-2">
-              <FileText className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="text-xs font-mono text-[#57534E] flex items-center gap-2">
+              <FileText className="w-3.5 h-3.5 text-[#14532D]" />
               <span>Live Generated Legal Document Preview</span>
             </span>
-            <span className="text-[11px] font-mono text-zinc-500">
+            <span className="text-[11px] font-mono text-[#78716C]">
               {generatedNoticeText.length} characters • {generatedNoticeText.split(/\s+/).length} words
             </span>
           </div>
 
-          <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 font-mono text-xs text-zinc-200 leading-relaxed whitespace-pre-wrap max-h-[500px] overflow-y-auto select-all shadow-inner border-l-2 border-l-emerald-500/40">
+          <div className="p-5 rounded-xl bg-white border border-[#E7E5DF] font-mono text-xs text-[#1C1917] leading-relaxed whitespace-pre-wrap max-h-[500px] overflow-y-auto select-all shadow-paper border-l-4 border-l-[#14532D]">
             {activeTab === "rider"
               ? script ||
                 activeFindings
@@ -640,10 +640,10 @@ Allottee / Purchaser`;
               : generatedNoticeText}
           </div>
 
-          <div className="mt-3 flex items-center justify-between text-[11px] text-zinc-400">
-            <span className="flex items-center gap-1.5 text-emerald-400 font-mono">
+          <div className="mt-3 flex items-center justify-between text-[11px] text-[#57534E]">
+            <span className="flex items-center gap-1.5 text-[#15803D] font-mono font-medium">
               <ShieldAlert className="w-3.5 h-3.5" />
-              <span>Grounded in Supreme Court Precedents & RERA 2016</span>
+              <span>Grounded in Supreme Court Precedents &amp; RERA 2016</span>
             </span>
             <span>Click canvas to select all • Ready to email or serve</span>
           </div>

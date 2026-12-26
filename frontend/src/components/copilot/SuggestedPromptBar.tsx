@@ -24,8 +24,8 @@ export const SuggestedPromptBar: React.FC<SuggestedPromptBarProps> = ({
 }) => {
   return (
     <div className="py-2.5">
-      <div className="flex items-center gap-1.5 text-xs text-zinc-400 mb-2 font-medium">
-        <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+      <div className="flex items-center gap-1.5 text-xs text-[#57534E] mb-2 font-medium">
+        <Sparkles className="w-3.5 h-3.5 text-[#14532D]" />
         <span>Suggested Transaction Prompts:</span>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -35,7 +35,7 @@ export const SuggestedPromptBar: React.FC<SuggestedPromptBarProps> = ({
             type="button"
             disabled={disabled}
             onClick={() => onSelectPrompt(p)}
-            className="text-left text-xs bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 hover:text-white px-3 py-1.5 rounded-lg border border-zinc-800 hover:border-zinc-700 transition-all active:scale-95 disabled:opacity-50"
+            className="text-left text-xs bg-[#F9F8F5] hover:bg-[#F0FDF4] text-[#57534E] hover:text-[#14532D] px-3 py-1.5 rounded-lg border border-[#E7E5DF] hover:border-[#BBF7D0] transition-all active:scale-95 disabled:opacity-50"
           >
             {p}
           </button>

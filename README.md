@@ -4,7 +4,7 @@
 > Cross-document verification, asymmetric risk detection, RERA compliance benchmarking, interactive financial delay modeling, and grounded contract Q&A for property buyers.
 
 [![Backend Tests](https://img.shields.io/badge/Backend%20Tests-114%20Passing-emerald?style=for-the-badge&logo=pytest)](tests/backend)
-[![Frontend Tests](https://img.shields.io/badge/Frontend%20Tests-63%20Passing-emerald?style=for-the-badge&logo=node.js)](frontend/tests)
+[![Frontend Tests](https://img.shields.io/badge/Frontend%20Tests-63%20Passing-emerald?style=for-the-badge&logo=node.js)](tests/frontend)
 [![Local Inference](https://img.shields.io/badge/Embeddings%20%26%20Search-100%25%20Local%20CPU-purple?style=for-the-badge)](backend)
 [![License](https://img.shields.io/badge/License-MIT-gray?style=for-the-badge)](LICENSE)
 
@@ -96,7 +96,7 @@ npm run dev -- -H 127.0.0.1 -p 3000
 Run backend API and intelligence tests from the repository root:
 
 ```bash
-./backend/.venv/bin/pytest tests/backend -q
+./backend/.venv/bin/pytest -c backend/pytest.ini tests/backend -q
 ```
 
 Run frontend typecheck, lint, test suites, and production build from `frontend/`:
@@ -105,7 +105,7 @@ Run frontend typecheck, lint, test suites, and production build from `frontend/`
 cd frontend
 npx tsc --noEmit
 npm run lint
-node --test tests/*.mjs
+npm test
 npm run build
 ```
 
@@ -122,14 +122,20 @@ ClauseGuard/
 │   │   ├── intelligence/      # Segmentation, negation-aware & regex risk rules, cross-doc evaluators
 │   │   ├── rag/               # Local embeddings, BM25 + RRF retriever, evidence gating
 │   │   └── services/          # Orchestrator, Copilot, Timeline, PDF Brief, Seed & Transaction services
+│   ├── migrations/            # Alembic database migrations
+│   ├── scripts/               # Launcher, sample PDF generator, seed & ML training scripts
+│   ├── pytest.ini
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/
 │   │   ├── app/               # Landing page & /dashboard routes (Overview, Documents, Reports, Settings, [id])
 │   │   ├── components/        # Command Center, Calculator, Playbook, Ask AI, Split Viewer, Layout
 │   │   └── lib/               # API client, Playbook store, Cmd+K palette store
-│   └── tests/                 # Node integration & regression test suites
-├── tests/backend/             # Pytest suite (114 tests)
+│   └── package.json
+├── docs/                      # Architecture, project plan, and audit documentation
+├── tests/
+│   ├── backend/               # Pytest suite (114 tests)
+│   └── frontend/              # Node integration & regression test suites
 ├── .env.example
 └── README.md
 ```

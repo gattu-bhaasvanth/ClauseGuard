@@ -1,19 +1,20 @@
 import React from "react";
 import Link from "next/link";
-import { Shield, ArrowRight, FileText, Sparkles } from "lucide-react";
+import { Shield, ArrowRight, Sparkles } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/Button";
 import { SeverityBadge } from "@/components/shared/SeverityBadge";
+import { StackedBundleTopology3D } from "@/components/motion/StackedBundleTopology3D";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
+    <div className="min-h-screen flex flex-col bg-[#F9F8F5] text-[#1C1917]">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-20 pb-24 md:pt-28 md:pb-32 border-b border-surface-border">
-        {/* Architectural blueprint grid with radial edge fade & subtle document scan line */}
+      <section className="relative overflow-hidden pt-20 pb-24 md:pt-28 md:pb-32 border-b border-[#E7E5DF]">
+        {/* Legal drafting blueprint grid with smooth scan beam */}
         <div
           aria-hidden="true"
           className="hero-blueprint-grid pointer-events-none select-none absolute inset-0 overflow-hidden z-0"
@@ -21,7 +22,7 @@ export default function LandingPage() {
           <div className="hero-scan-beam" />
         </div>
 
-        {/* Ambient emerald spotlight behind hero headline */}
+        {/* Soft parchment / forest spotlight */}
         <div
           aria-hidden="true"
           className="hero-emerald-spotlight pointer-events-none select-none absolute inset-x-0 -top-24 h-[560px] z-0"
@@ -29,126 +30,104 @@ export default function LandingPage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
           {/* Status Pill */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-subtle border border-surface-border text-xs text-zinc-300 mb-6">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="font-medium">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E7E5DF] shadow-sm text-xs text-[#57534E] mb-6">
+            <span className="w-2 h-2 rounded-full bg-[#15803D] animate-pulse" />
+            <span className="font-medium text-[#1C1917]">
               Cross-Document Intelligence Platform
             </span>
-            <span className="text-zinc-500">•</span>
-            <span className="text-emerald-400">Transaction Copilot Active</span>
+            <span className="text-[#D6D3CB]">•</span>
+            <span className="text-[#14532D] font-semibold">Transaction Copilot Active</span>
           </div>
 
           {/* Headline */}
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-[1.1]">
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-[#1C1917] max-w-4xl mx-auto leading-[1.08]">
             Understand your property documents{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-500">
+            <span className="inline-block pb-1 text-[#14532D] underline decoration-[#BBF7D0] decoration-4 underline-offset-[10px]">
               before you sign.
             </span>
           </h1>
 
           {/* Subtitle */}
-          <p className="mt-6 text-base sm:text-lg text-zinc-400 max-w-xl mx-auto leading-relaxed">
+          <p className="mt-6 text-base sm:text-lg text-[#57534E] max-w-xl mx-auto leading-relaxed">
             ClauseGuard cross-checks agreements, allotment letters, payment schedules, and brochures together to expose hidden risks before you sign.
           </p>
 
           {/* CTAs */}
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/dashboard/transactions/new">
-              <Button variant="emerald" size="lg" className="w-full sm:w-auto gap-2 shadow-subtle-glow">
+              <Button variant="emerald" size="lg" className="w-full sm:w-auto gap-2">
                 <span>Analyze a Transaction</span>
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
 
             <Link href="/dashboard/transactions/skyview-a1204">
-              <Button variant="outline" size="lg" className="w-full sm:w-auto text-zinc-300">
+              <Button variant="outline" size="lg" className="w-full sm:w-auto">
                 Explore Demo Bundle
               </Button>
             </Link>
           </div>
 
-          {/* VISUAL REPRESENTATION: Multi-Document Ingestion Flow Diagram */}
-          <div className="mt-16 max-w-5xl mx-auto relative">
+          {/* Interactive 3D Multi-Document Cross-Verification Showcase */}
+          <div className="mt-16 max-w-6xl mx-auto relative">
             <div
               aria-hidden="true"
               className="pipeline-emerald-spotlight pointer-events-none select-none absolute -inset-x-12 -inset-y-10 z-0"
             />
-            <div className="rounded-2xl border border-surface-border bg-surface/75 backdrop-blur-md p-6 sm:p-8 shadow-2xl relative z-10">
-              <div className="text-xs uppercase tracking-wider font-semibold text-zinc-400 mb-6 flex items-center justify-between">
+            <div className="rounded-2xl border border-[#E7E5DF] bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-paper-deep relative z-10">
+              <div className="text-xs uppercase tracking-wider font-semibold text-[#57534E] mb-6 flex items-center justify-between flex-wrap gap-2">
                 <span>Multi-Document Cross-Verification Pipeline</span>
-                <span className="font-mono text-emerald-400 text-[11px]">
+                <span className="font-mono text-[#14532D] text-[11px] bg-[#F0FDF4] border border-[#BBF7D0] px-2.5 py-0.5 rounded-full">
                   Unified Transaction Model
                 </span>
               </div>
 
-              {/* Graphic Flow: Documents -> Core Engine -> Cross-Findings */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-                {/* 1. Ingested Bundle Documents */}
-                <div className="space-y-2.5">
-                  <div className="text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-2">
-                    Transaction Bundle (4 Files)
-                  </div>
-                  {[
-                    { name: "Project Brochure", meta: "1,450 sq.ft advertised", color: "text-blue-400" },
-                    { name: "Signed Allotment Letter", meta: "30 June 2027 delivery", color: "text-purple-400" },
-                    { name: "Builder-Buyer Agreement", meta: "1,380 sq.ft legal area", color: "text-amber-400" },
-                    { name: "Payment Schedule", meta: "10 milestones, ₹1.42 Cr", color: "text-emerald-400" },
-                  ].map((doc, i) => (
-                    <div
-                      key={i}
-                      className="p-3 rounded-lg bg-surface-subtle border border-surface-border text-left flex items-center justify-between text-xs"
-                    >
-                      <div className="flex items-center gap-2.5 truncate">
-                        <FileText className={`w-4 h-4 ${doc.color} flex-shrink-0`} />
-                        <span className="font-medium text-zinc-200 truncate">{doc.name}</span>
-                      </div>
-                      <span className="text-[10px] text-zinc-400 font-mono flex-shrink-0 ml-2">
-                        {doc.meta}
-                      </span>
-                    </div>
-                  ))}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                {/* 1. Interactive 3D Stacked Bundle Topology */}
+                <div className="lg:col-span-5">
+                  <StackedBundleTopology3D compact />
                 </div>
 
-                {/* 2. ClauseGuard Central Processing Hub */}
-                <div className="flex flex-col items-center justify-center p-6 rounded-xl bg-zinc-900 border border-emerald-500/30 shadow-subtle-glow">
-                  <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-center text-emerald-400 mb-3">
+                {/* 2. ClauseGuard Central Engine */}
+                <div className="lg:col-span-3 flex flex-col items-center justify-center p-6 rounded-xl bg-[#F9F8F5] border border-[#BBF7D0] shadow-paper">
+                  <div className="w-12 h-12 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] flex items-center justify-center text-[#14532D] mb-3 shadow-sm">
                     <Shield className="w-6 h-6" />
                   </div>
-                  <span className="text-xs font-bold text-white uppercase tracking-wider">
+                  <span className="text-xs font-bold text-[#1C1917] uppercase tracking-wider">
                     ClauseGuard Engine
                   </span>
-                  <span className="text-[11px] text-zinc-400 text-center mt-1">
-                    Deterministic Discrepancy Matrix & Semantic Verification
+                  <span className="text-[11px] text-[#57534E] text-center mt-1 leading-relaxed">
+                    Deterministic Discrepancy Matrix &amp; RERA Playbook Scoring
                   </span>
-                  <div className="mt-3 inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px] font-mono">
+                  <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#14532D] text-white text-[10px] font-mono shadow-sm">
                     <Sparkles className="w-3 h-3" />
                     <span>Cross-Document Alignment</span>
                   </div>
                 </div>
 
                 {/* 3. Output Finding Card Preview */}
-                <div className="space-y-3">
-                  <div className="text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-2">
+                <div className="lg:col-span-4 space-y-3">
+                  <div className="text-left text-[11px] font-semibold text-[#57534E] uppercase tracking-wider mb-2">
                     Evidence-Backed Finding
                   </div>
-                  <div className="p-4 rounded-xl bg-purple-950/20 border border-purple-500/40 text-left space-y-2">
-                    <div className="flex items-center justify-between">
+                  <div className="p-4 rounded-xl bg-[#FEF2F2]/70 border border-[#FECACA] text-left space-y-2.5 shadow-paper">
+                    <div className="flex items-center justify-between gap-2">
                       <SeverityBadge type="POTENTIAL_INCONSISTENCY" size="sm" />
-                      <span className="font-mono text-[10px] text-purple-400">
+                      <span className="font-mono text-[10px] font-semibold text-[#B91C1C]">
                         70 sq.ft Mismatch
                       </span>
                     </div>
-                    <p className="text-xs font-semibold text-zinc-100">
+                    <p className="text-xs font-semibold text-[#1C1917]">
                       Carpet Area Discrepancy Detected
                     </p>
-                    <div className="space-y-1.5 text-[11px]">
-                      <div className="flex justify-between text-zinc-400">
+                    <div className="space-y-1.5 text-[11px] bg-white rounded-lg p-2.5 border border-[#E7E5DF]">
+                      <div className="flex justify-between text-[#57534E]">
                         <span>Brochure (Pg 4):</span>
-                        <span className="font-mono text-zinc-200">1,450 sq.ft</span>
+                        <span className="font-mono text-[#1C1917] font-medium">1,450 sq.ft</span>
                       </div>
-                      <div className="flex justify-between text-purple-300">
+                      <div className="flex justify-between text-[#B91C1C]">
                         <span>Agreement (Cl 4.1):</span>
-                        <span className="font-mono font-bold text-purple-200">1,380 sq.ft</span>
+                        <span className="font-mono font-bold text-[#B91C1C]">1,380 sq.ft</span>
                       </div>
                     </div>
                   </div>
@@ -160,13 +139,13 @@ export default function LandingPage() {
       </section>
 
       {/* How It Works (4-step section) */}
-      <section id="how-it-works" className="py-24 md:py-28 bg-surface/20">
+      <section id="how-it-works" className="py-24 md:py-28 bg-[#F4F2EC]/55">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="text-xs uppercase font-semibold text-emerald-400 tracking-wider">
+            <span className="text-xs uppercase font-semibold text-[#14532D] tracking-wider">
               Step-by-Step Methodology
             </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white mt-1.5">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#1C1917] mt-1.5">
               How ClauseGuard Analyzes a Transaction
             </h2>
           </div>
@@ -194,14 +173,17 @@ export default function LandingPage() {
                 desc: "Inspect findings in our split-view workspace. Every risk is linked directly to exact contract page coordinates.",
               },
             ].map((s, idx) => (
-              <div key={idx} className="relative p-6 rounded-xl bg-surface border border-surface-border">
-                <span className="text-3xl font-black font-mono text-zinc-700 block mb-3">
+              <div
+                key={idx}
+                className="relative p-6 rounded-xl bg-white border border-[#E7E5DF] shadow-paper hover:shadow-paper-lift hover:-translate-y-0.5 transition-all duration-200"
+              >
+                <span className="text-3xl font-black font-mono text-[#D6D3CB] block mb-3">
                   {s.step}
                 </span>
-                <h3 className="text-sm font-semibold text-zinc-100 mb-2">
+                <h3 className="text-sm font-semibold text-[#1C1917] mb-2">
                   {s.title}
                 </h3>
-                <p className="text-xs text-zinc-400 leading-relaxed">
+                <p className="text-xs text-[#57534E] leading-relaxed">
                   {s.desc}
                 </p>
               </div>

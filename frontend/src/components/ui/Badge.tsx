@@ -15,14 +15,14 @@ export function Badge({
     "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors";
 
   const variants = {
-    default: "bg-surface-subtle text-zinc-300 border border-surface-border",
-    secondary: "bg-zinc-800 text-zinc-300 border border-zinc-700/60",
-    outline: "bg-transparent text-zinc-400 border border-surface-border",
-    emerald: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/25",
-    amber: "bg-amber-500/10 text-amber-400 border border-amber-500/25",
-    rose: "bg-rose-500/10 text-rose-400 border border-rose-500/25",
-    purple: "bg-purple-500/10 text-purple-400 border border-purple-500/25",
-    blue: "bg-blue-500/10 text-blue-400 border border-blue-500/25",
+    default: "bg-[#F4F2EC] text-[#57534E] border border-[#E7E5DF]",
+    secondary: "bg-[#EDEAE2] text-[#1C1917] border border-[#D6D3CB]",
+    outline: "bg-white text-[#57534E] border border-[#E7E5DF]",
+    emerald: "bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]",
+    amber: "bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]",
+    rose: "bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]",
+    purple: "bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE]",
+    blue: "bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]",
   };
 
   return (

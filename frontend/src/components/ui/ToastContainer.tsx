@@ -24,19 +24,19 @@ export function ToastContainer() {
           <div
             key={toast.id}
             role="alert"
-            className="pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl bg-zinc-900/95 backdrop-blur-md border border-zinc-700/80 shadow-2xl animate-in slide-in-from-bottom-2 fade-in duration-200 transition-all text-left"
+            className="pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl bg-white/95 backdrop-blur-md border border-[#E7E5DF] shadow-paper-deep transition-all text-left"
           >
             <div className="flex-shrink-0 mt-0.5">
-              {isSuccess && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-              {isWarning && <AlertTriangle className="w-4 h-4 text-amber-400" />}
-              {isError && <AlertCircle className="w-4 h-4 text-rose-400" />}
-              {toast.type === "info" && <Info className="w-4 h-4 text-blue-400" />}
+              {isSuccess && <CheckCircle2 className="w-4 h-4 text-[#15803D]" />}
+              {isWarning && <AlertTriangle className="w-4 h-4 text-[#B45309]" />}
+              {isError && <AlertCircle className="w-4 h-4 text-[#B91C1C]" />}
+              {toast.type === "info" && <Info className="w-4 h-4 text-[#1D4ED8]" />}
             </div>
 
             <div className="flex-1 min-w-0">
-              <div className="text-xs font-semibold text-zinc-100">{toast.title}</div>
+              <div className="text-xs font-semibold text-[#1C1917]">{toast.title}</div>
               {toast.message && (
-                <div className="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">
+                <div className="text-[11px] text-[#57534E] mt-0.5 leading-relaxed">
                   {toast.message}
                 </div>
               )}
@@ -44,7 +44,7 @@ export function ToastContainer() {
 
             <button
               onClick={() => dismissToast(toast.id)}
-              className="flex-shrink-0 text-zinc-500 hover:text-zinc-200 p-0.5 rounded transition-colors"
+              className="flex-shrink-0 text-[#78716C] hover:text-[#1C1917] p-0.5 rounded transition-colors"
               aria-label="Close notification"
             >
               <X className="w-3.5 h-3.5" />

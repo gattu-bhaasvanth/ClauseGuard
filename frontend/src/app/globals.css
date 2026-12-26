@@ -3,143 +3,111 @@
 @tailwind utilities;
 
 :root {
-  --background: #09090b;
-  --foreground: #f4f4f5;
+  --background: #F9F8F5;
+  --foreground: #1C1917;
+  --surface: #FFFFFF;
+  --surface-subtle: #F4F2EC;
+  --border-hairline: #E7E5DF;
+  --accent-forest: #14532D;
 }
 
 body {
   color: var(--foreground);
-  background: var(--background);
+  background-color: var(--background);
   font-feature-settings: "rlig" 1, "calt" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Subtle dark scrollbar */
+/* Warm light scrollbar aligned with legal paper palette */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: #F4F2EC;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #D6D3CB;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: #A8A29E;
 }
 
-/* Custom scrollbar utility */
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #D6D3CB;
   border-radius: 4px;
 }
-
-/* Ambient Background Animations (Enterprise SaaS) */
-@keyframes ambient-slow {
-  0%, 100% {
-    transform: translate(-50%, 0) scale(1);
-    opacity: 0.85;
-  }
-  50% {
-    transform: translate(-48%, 18px) scale(1.04);
-    opacity: 1;
-  }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #A8A29E;
 }
 
-@keyframes ambient-reverse {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.75;
-  }
-  50% {
-    transform: translate(-18px, -12px) scale(1.03);
-    opacity: 0.95;
-  }
+/* Warm Legal Paper Drafting Surface & Micro-Grid */
+.paper-grain-surface {
+  background-image:
+    radial-gradient(rgba(28, 25, 23, 0.03) 1px, transparent 0),
+    radial-gradient(rgba(20, 83, 45, 0.018) 1px, transparent 0);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
 }
 
-.animate-ambient-slow {
-  animation: ambient-slow 22s ease-in-out infinite alternate;
-}
-
-.animate-ambient-reverse {
-  animation: ambient-reverse 26s ease-in-out infinite alternate;
-}
-
-/* Status pipeline shimmer pulse */
-@keyframes pipeline-shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-.animate-pipeline-shimmer {
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.3) 50%, rgba(16, 185, 129, 0.1) 100%);
-  background-size: 200% 100%;
-  animation: pipeline-shimmer 2.5s infinite linear;
-}
-
-/* Landing Page Hero: Architectural Blueprint Grid, Ambient Spotlight & Document Scan Line */
 .hero-blueprint-grid {
   background-image:
-    linear-gradient(to right, rgba(16, 185, 129, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 185, 129, 0.07) 1px, transparent 1px);
+    linear-gradient(to right, rgba(20, 83, 45, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 83, 45, 0.055) 1px, transparent 1px);
   background-size: 48px 48px;
   -webkit-mask-image: radial-gradient(
-    ellipse 78% 68% at 50% 38%,
-    rgba(0, 0, 0, 1) 18%,
-    rgba(0, 0, 0, 0.55) 56%,
-    transparent 90%
+    ellipse 80% 70% at 50% 38%,
+    rgba(0, 0, 0, 1) 20%,
+    rgba(0, 0, 0, 0.55) 58%,
+    transparent 92%
   );
   mask-image: radial-gradient(
-    ellipse 78% 68% at 50% 38%,
-    rgba(0, 0, 0, 1) 18%,
-    rgba(0, 0, 0, 0.55) 56%,
-    transparent 90%
+    ellipse 80% 70% at 50% 38%,
+    rgba(0, 0, 0, 1) 20%,
+    rgba(0, 0, 0, 0.55) 58%,
+    transparent 92%
   );
 }
 
 .hero-emerald-spotlight {
   background: radial-gradient(
-    ellipse 62% 54% at 50% 36%,
-    rgba(16, 185, 129, 0.14) 0%,
-    rgba(16, 185, 129, 0.05) 45%,
+    ellipse 62% 54% at 50% 34%,
+    rgba(20, 83, 45, 0.075) 0%,
+    rgba(180, 83, 9, 0.035) 48%,
     transparent 76%
   );
 }
 
 .pipeline-emerald-spotlight {
   background: radial-gradient(
-    ellipse 66% 58% at 50% 50%,
-    rgba(16, 185, 129, 0.14) 0%,
-    rgba(20, 184, 166, 0.06) 44%,
+    ellipse 68% 60% at 50% 50%,
+    rgba(20, 83, 45, 0.08) 0%,
+    rgba(180, 83, 9, 0.035) 46%,
     transparent 76%
   );
 }
 
+/* Gentle document scan line for legal paper drafting grid */
 @keyframes hero-scan-sweep {
   0% {
     transform: translate3d(0, -14%, 0);
     opacity: 0;
   }
-  8% {
-    opacity: 0.75;
+  10% {
+    opacity: 0.7;
   }
   50% {
-    opacity: 0.9;
+    opacity: 0.85;
   }
-  82% {
+  84% {
     transform: translate3d(0, 94%, 0);
     opacity: 0;
   }
@@ -163,14 +131,74 @@ body {
   left: 0;
   right: 0;
   top: 0;
-  height: 96px;
+  height: 92px;
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(16, 185, 129, 0.015) 45%,
-    rgba(16, 185, 129, 0.07) 97%,
-    rgba(52, 211, 153, 0.28) 100%
+    rgba(20, 83, 45, 0.015) 45%,
+    rgba(20, 83, 45, 0.065) 97%,
+    rgba(20, 83, 45, 0.24) 100%
   );
+}
+
+/* Ambient subtle warmth motion */
+@keyframes ambient-slow {
+  0%, 100% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(-48%, 14px) scale(1.03);
+    opacity: 1;
+  }
+}
+
+@keyframes ambient-reverse {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate(-14px, -10px) scale(1.02);
+    opacity: 0.9;
+  }
+}
+
+.animate-ambient-slow {
+  animation: ambient-slow 24s ease-in-out infinite alternate;
+}
+
+.animate-ambient-reverse {
+  animation: ambient-reverse 28s ease-in-out infinite alternate;
+}
+
+@keyframes pipeline-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-pipeline-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(20, 83, 45, 0.08) 0%,
+    rgba(20, 83, 45, 0.22) 50%,
+    rgba(20, 83, 45, 0.08) 100%
+  );
+  background-size: 200% 100%;
+  animation: pipeline-shimmer 2.5s infinite linear;
+}
+
+/* 3D Perspective utility helpers */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
 }
 
 /* Reduced motion accessibility support */

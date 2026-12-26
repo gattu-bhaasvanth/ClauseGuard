@@ -59,26 +59,25 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
     }
   }, [fin.baseConsideration, hasEditedConsideration]);
 
-  // Resolve actual property area dynamically (never hardcode 1,820 when actual area exists)
   const resolvedCarpetArea =
     typeof carpetAreaSqFt === "number" && carpetAreaSqFt > 0 ? carpetAreaSqFt : undefined;
   const resolvedSuperArea =
     typeof superAreaSqFt === "number" && superAreaSqFt > 0 ? superAreaSqFt : undefined;
 
   const effectiveAreaSqFt = resolvedCarpetArea ?? resolvedSuperArea ?? 1820;
-  const areaMetricLabel = resolvedSuperArea && resolvedCarpetArea
-    ? `Carpet Area: ${resolvedCarpetArea.toLocaleString("en-IN")} sq.ft • Super Area: ${resolvedSuperArea.toLocaleString("en-IN")} sq.ft`
-    : resolvedCarpetArea
-    ? `Carpet Area: ${resolvedCarpetArea.toLocaleString("en-IN")} sq.ft`
-    : resolvedSuperArea
-    ? `Super Area: ${resolvedSuperArea.toLocaleString("en-IN")} sq.ft`
-    : "Area: 1,820 sq.ft";
+  const areaMetricLabel =
+    resolvedSuperArea && resolvedCarpetArea
+      ? `Carpet Area: ${resolvedCarpetArea.toLocaleString("en-IN")} sq.ft • Super Area: ${resolvedSuperArea.toLocaleString("en-IN")} sq.ft`
+      : resolvedCarpetArea
+      ? `Carpet Area: ${resolvedCarpetArea.toLocaleString("en-IN")} sq.ft`
+      : resolvedSuperArea
+      ? `Super Area: ${resolvedSuperArea.toLocaleString("en-IN")} sq.ft`
+      : "Area: 1,820 sq.ft";
 
   const payoutCalcAreaSqFt = resolvedCarpetArea ?? resolvedSuperArea ?? 1820;
   const developerMonthlyCompensation = payoutCalcAreaSqFt * 5;
   const totalContractCompensation = developerMonthlyCompensation * delayMonths;
 
-  // Statutory RERA benchmark: SBI MCLR (~8.75%) + 2% = 10.75% per annum simple interest
   const annualRERAInterestRate = 0.1075;
   const monthlyRERAStatutoryPayout = (consideration * annualRERAInterestRate) / 12;
   const totalRERAStatutoryPayout = Math.round(monthlyRERAStatutoryPayout * delayMonths);
@@ -122,35 +121,33 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
   return (
     <div
       className={cn(
-        "rounded-2xl bg-[#111622]/90 border border-zinc-800/90 p-5 sm:p-6 shadow-xl relative overflow-hidden space-y-5",
+        "rounded-2xl bg-white border border-[#E7E5DF] p-5 sm:p-6 shadow-paper relative overflow-hidden space-y-5",
         className
       )}
     >
-      <div className="absolute top-0 right-0 w-80 h-80 bg-rose-500/5 rounded-full blur-3xl pointer-events-none" />
-
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-zinc-800/80">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E7E5DF]">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <AlertOctagon className="w-5 h-5 text-rose-400" />
-            <h3 className="text-base font-bold text-zinc-100 tracking-tight">
+            <AlertOctagon className="w-5 h-5 text-[#B91C1C]" />
+            <h3 className="text-base font-bold text-[#1C1917] tracking-tight">
               Delay &amp; Financial Risk Simulator
             </h3>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0] font-semibold">
               Live Calculator
             </span>
           </div>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-[#57534E]">
             See how possession delays and forfeiture clauses impact your money compared to RERA protection rules
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-baseline gap-2 bg-rose-500/10 border border-rose-500/25 px-4 py-2 rounded-xl shadow-sm">
-            <span className="text-xs text-rose-400 font-semibold uppercase tracking-wide">
+          <div className="flex items-baseline gap-2 bg-[#FEF2F2] border border-[#FECACA] px-4 py-2 rounded-xl shadow-sm">
+            <span className="text-xs text-[#B91C1C] font-semibold uppercase tracking-wide">
               Money at Risk:
             </span>
-            <span className="text-xl font-bold font-mono text-rose-300">
+            <span className="text-xl font-bold font-mono text-[#B91C1C]">
               {isSimulatorExpanded
                 ? formatINR(liveTotalAtRisk)
                 : fin.totalFinancialAtRiskFormatted || formatINR(liveTotalAtRisk)}
@@ -159,29 +156,29 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
 
           <button
             onClick={() => setIsSimulatorExpanded(!isSimulatorExpanded)}
-            className="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white transition-colors"
+            className="p-2 rounded-xl bg-[#F4F2EC] border border-[#E7E5DF] text-[#57534E] hover:text-[#1C1917] transition-colors"
             title="Toggle Simulator Sliders"
             type="button"
           >
-            <Sliders className="w-4 h-4 text-emerald-400" />
+            <Sliders className="w-4 h-4 text-[#14532D]" />
           </button>
         </div>
       </div>
 
       {/* Interactive Sliders */}
       {isSimulatorExpanded && (
-        <div className="p-4 sm:p-5 rounded-xl bg-zinc-950/70 border border-zinc-800/90 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-zinc-800/80 text-xs">
+        <div className="p-4 sm:p-5 rounded-xl bg-[#F9F8F5] border border-[#E7E5DF] space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#E7E5DF] text-xs">
             <div className="flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-emerald-400" />
-              <span className="font-semibold text-zinc-200">
+              <Sliders className="w-4 h-4 text-[#14532D]" />
+              <span className="font-semibold text-[#1C1917]">
                 Adjust Delay &amp; Property Price
               </span>
             </div>
 
             <button
               onClick={handleResetSimulator}
-              className="text-[11px] text-zinc-400 hover:text-white flex items-center gap-1 font-mono self-start sm:self-auto"
+              className="text-[11px] text-[#57534E] hover:text-[#1C1917] flex items-center gap-1 font-mono self-start sm:self-auto"
               type="button"
             >
               <RotateCcw className="w-3 h-3" />
@@ -193,10 +190,8 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
             {/* Slider 1: Delay */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-zinc-300 font-medium">
-                  Possession Delay:
-                </span>
-                <span className="font-mono font-bold text-amber-400 text-sm bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                <span className="text-[#57534E] font-medium">Possession Delay:</span>
+                <span className="font-mono font-bold text-[#B45309] text-sm bg-[#FFFBEB] px-2 py-0.5 rounded border border-[#FDE68A]">
                   {delayMonths} Month{delayMonths === 1 ? "" : "s"}
                 </span>
               </div>
@@ -207,9 +202,9 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
                 step="1"
                 value={delayMonths}
                 onChange={(e) => setDelayMonths(Number(e.target.value))}
-                className="w-full accent-amber-500 h-2 bg-zinc-800 rounded-lg cursor-pointer"
+                className="w-full accent-[#B45309] h-2 bg-[#E7E5DF] rounded-lg cursor-pointer"
               />
-              <div className="flex items-center justify-between text-[10px] text-zinc-500 font-mono">
+              <div className="flex items-center justify-between text-[10px] text-[#78716C] font-mono">
                 <span>0 Months</span>
                 <span>12 Mo</span>
                 <span>24 Mo</span>
@@ -224,8 +219,8 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
                     className={cn(
                       "text-[10px] font-mono px-2 py-0.5 rounded border transition-colors",
                       delayMonths === m
-                        ? "bg-amber-500/20 border-amber-500/40 text-amber-300 font-bold"
-                        : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200"
+                        ? "bg-[#FFFBEB] border-[#FDE68A] text-[#B45309] font-bold"
+                        : "bg-white border-[#E7E5DF] text-[#57534E] hover:text-[#1C1917]"
                     )}
                     type="button"
                   >
@@ -238,10 +233,8 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
             {/* Slider 2: Property Price */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-zinc-300 font-medium">
-                  Property Price:
-                </span>
-                <span className="font-mono font-bold text-emerald-400 text-sm bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                <span className="text-[#57534E] font-medium">Property Price:</span>
+                <span className="font-mono font-bold text-[#14532D] text-sm bg-[#F0FDF4] px-2 py-0.5 rounded border border-[#BBF7D0]">
                   {formatINR(consideration)}
                 </span>
               </div>
@@ -255,11 +248,11 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
                   setHasEditedConsideration(true);
                   setConsideration(Number(e.target.value));
                 }}
-                className="w-full accent-emerald-500 h-2 bg-zinc-800 rounded-lg cursor-pointer"
+                className="w-full accent-[#14532D] h-2 bg-[#E7E5DF] rounded-lg cursor-pointer"
               />
-              <div className="flex items-center justify-between text-[10px] text-zinc-500 font-mono">
+              <div className="flex items-center justify-between text-[10px] text-[#78716C] font-mono">
                 <span>₹50 Lakhs</span>
-                <span className="text-emerald-400/90">{actualMarkerLabel}</span>
+                <span className="text-[#14532D] font-semibold">{actualMarkerLabel}</span>
                 <span>₹3.0 Cr</span>
                 <span>₹5.0 Cr</span>
               </div>
@@ -275,8 +268,8 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
                     className={cn(
                       "text-[10px] font-mono px-2 py-0.5 rounded border transition-colors",
                       consideration === item.val
-                        ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300 font-bold"
-                        : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200"
+                        ? "bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D] font-bold"
+                        : "bg-white border-[#E7E5DF] text-[#57534E] hover:text-[#1C1917]"
                     )}
                     type="button"
                   >
@@ -288,13 +281,13 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
           </div>
 
           {/* Comparison Chart */}
-          <div className="p-4 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-3">
+          <div className="p-4 rounded-xl bg-white border border-[#E7E5DF] space-y-3 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-zinc-200 flex items-center gap-1.5">
-                <Scale className="w-4 h-4 text-emerald-400" />
+              <span className="font-bold text-[#1C1917] flex items-center gap-1.5">
+                <Scale className="w-4 h-4 text-[#14532D]" />
                 <span>Contract Payout vs. RERA Entitlement ({delayMonths} Months Delay)</span>
               </span>
-              <span className="text-[11px] font-mono text-zinc-400">
+              <span className="text-[11px] font-mono text-[#57534E]">
                 {areaMetricLabel} • RERA Rate: 10.75% p.a.
               </span>
             </div>
@@ -302,17 +295,19 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
             <div className="space-y-2.5">
               <div className="space-y-1">
                 <div className="flex justify-between text-xs font-mono">
-                  <span className="text-rose-400 flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                    <span>Builder Contract Payout (@ ₹5/sq.ft/mo on {effectiveAreaSqFt.toLocaleString("en-IN")} sq.ft):</span>
+                  <span className="text-[#B91C1C] flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#B91C1C]" />
+                    <span>
+                      Builder Contract Payout (@ ₹5/sq.ft/mo on {effectiveAreaSqFt.toLocaleString("en-IN")} sq.ft):
+                    </span>
                   </span>
-                  <span className="font-bold text-rose-300">
+                  <span className="font-bold text-[#B91C1C]">
                     {formatINR(totalContractCompensation)} ({reraRatio.toFixed(1)}% of RERA norm)
                   </span>
                 </div>
-                <div className="w-full bg-zinc-800/80 rounded-full h-3 overflow-hidden">
+                <div className="w-full bg-[#F4F2EC] rounded-full h-3 overflow-hidden border border-[#E7E5DF]/70">
                   <div
-                    className="bg-gradient-to-r from-rose-600 to-rose-400 h-3 rounded-full transition-all duration-300 shadow-sm"
+                    className="bg-[#B91C1C] h-3 rounded-full transition-all duration-300"
                     style={{ width: `${Math.min(100, Math.max(3, reraRatio))}%` }}
                   />
                 </div>
@@ -320,36 +315,36 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
 
               <div className="space-y-1">
                 <div className="flex justify-between text-xs font-mono">
-                  <span className="text-emerald-400 flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                  <span className="text-[#15803D] flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#14532D]" />
                     <span>RERA Standard Compensation (SBI MCLR + 2%):</span>
                   </span>
-                  <span className="font-bold text-emerald-300">
+                  <span className="font-bold text-[#15803D]">
                     {formatINR(totalRERAStatutoryPayout)} (100% Fair Share)
                   </span>
                 </div>
-                <div className="w-full bg-zinc-800/80 rounded-full h-3 overflow-hidden">
-                  <div className="bg-gradient-to-r from-emerald-600 to-emerald-400 h-3 rounded-full w-full transition-all duration-300 shadow-sm" />
+                <div className="w-full bg-[#F4F2EC] rounded-full h-3 overflow-hidden border border-[#E7E5DF]/70">
+                  <div className="bg-[#14532D] h-3 rounded-full w-full transition-all duration-300" />
                 </div>
               </div>
             </div>
 
-            <div className="p-3 rounded-lg bg-rose-950/25 border border-rose-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div className="space-y-0.5">
-                <span className="text-rose-400 font-bold uppercase tracking-wider text-[11px] block">
+                <span className="text-[#B91C1C] font-bold uppercase tracking-wider text-[11px] block">
                   Money You Lose in Delay Compensation:
                 </span>
-                <p className="text-zinc-300 text-[11px]">
+                <p className="text-[#57534E] text-[11px]">
                   Under the contract wording, you miss out on{" "}
-                  <strong className="text-rose-300 font-mono">{formatINR(asymmetryGap)}</strong> over {delayMonths} months of delay.
+                  <strong className="text-[#B91C1C] font-mono">{formatINR(asymmetryGap)}</strong> over {delayMonths} months of delay.
                 </p>
               </div>
 
-              <div className="bg-rose-500/15 border border-rose-500/30 px-3.5 py-1.5 rounded-lg text-right shrink-0">
-                <span className="font-mono font-bold text-base text-rose-300 block">
+              <div className="bg-white border border-[#FECACA] px-3.5 py-1.5 rounded-lg text-right shrink-0 shadow-sm">
+                <span className="font-mono font-bold text-base text-[#B91C1C] block">
                   -{formatINR(asymmetryGap)}
                 </span>
-                <span className="text-[10px] font-mono text-rose-400/90">
+                <span className="text-[10px] font-mono text-[#B91C1C]">
                   (-{formatINR(monthlyAsymmetryGap)} / month shortfall)
                 </span>
               </div>
@@ -360,48 +355,48 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
 
       {/* 4 Summary Metric Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="p-3.5 rounded-lg bg-zinc-900/60 border border-zinc-800/70">
-          <span className="text-xs text-zinc-400 block mb-1">Property Price</span>
-          <span className="text-lg font-bold font-mono text-zinc-100 block">
+        <div className="p-3.5 rounded-lg bg-[#F9F8F5] border border-[#E7E5DF]">
+          <span className="text-xs text-[#57534E] block mb-1">Property Price</span>
+          <span className="text-lg font-bold font-mono text-[#1C1917] block">
             {formatINR(consideration)}
           </span>
-          <div className="mt-2 flex items-center gap-1.5 text-[11px] text-zinc-400">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <div className="mt-2 flex items-center gap-1.5 text-[11px] text-[#57534E]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#15803D] shrink-0" />
             <span>Total Agreed Price</span>
           </div>
         </div>
 
-        <div className="p-3.5 rounded-lg bg-rose-950/20 border border-rose-900/30">
-          <span className="text-xs text-rose-300 block mb-1">Forfeiture Risk (20%)</span>
-          <span className="text-lg font-bold font-mono text-rose-300 block">
+        <div className="p-3.5 rounded-lg bg-[#FEF2F2]/75 border border-[#FECACA]">
+          <span className="text-xs text-[#B91C1C] font-medium block mb-1">Forfeiture Risk (20%)</span>
+          <span className="text-lg font-bold font-mono text-[#B91C1C] block">
             {isSimulatorExpanded
               ? formatINR(earnestForfeitContract)
               : fin.earnestMoneyForfeitRiskFormatted || formatINR(earnestForfeitContract)}
           </span>
-          <div className="mt-2 text-[11px] text-rose-400/90 font-mono">
+          <div className="mt-2 text-[11px] text-[#B91C1C] font-mono">
             +{formatINR(excessEarnestRisk)} above 10% RERA cap
           </div>
         </div>
 
-        <div className="p-3.5 rounded-lg bg-amber-950/20 border border-amber-900/30">
-          <span className="text-xs text-amber-300 block mb-1">Penalty Imbalance</span>
-          <div className="flex items-baseline gap-1.5 text-base font-bold font-mono text-amber-200">
+        <div className="p-3.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A]">
+          <span className="text-xs text-[#B45309] font-medium block mb-1">Penalty Imbalance</span>
+          <div className="flex items-baseline gap-1.5 text-base font-bold font-mono text-[#1C1917]">
             <span>{fin.delayInterestRateBuyer ?? 18}%</span>
-            <span className="text-xs font-normal text-zinc-400">buyer vs</span>
+            <span className="text-xs font-normal text-[#57534E]">buyer vs</span>
             <span>{fin.delayCompensationRateDeveloper ?? 2.4}%</span>
-            <span className="text-xs font-normal text-zinc-400">builder</span>
+            <span className="text-xs font-normal text-[#57534E]">builder</span>
           </div>
-          <div className="mt-2 text-[11px] text-amber-400/90 font-mono">
+          <div className="mt-2 text-[11px] text-[#B45309] font-mono">
             {formatINR(monthlyAsymmetryGap)} / mo gap
           </div>
         </div>
 
-        <div className="p-3.5 rounded-lg bg-zinc-900/60 border border-zinc-800/70">
-          <span className="text-xs text-zinc-400 block mb-1">Carpet Area Loss</span>
-          <span className="text-lg font-bold font-mono text-zinc-100 block">
+        <div className="p-3.5 rounded-lg bg-[#F9F8F5] border border-[#E7E5DF]">
+          <span className="text-xs text-[#57534E] block mb-1">Carpet Area Loss</span>
+          <span className="text-lg font-bold font-mono text-[#1C1917] block">
             {formatINR(areaDeficitCost)}
           </span>
-          <div className="mt-2 text-[11px] text-zinc-400">
+          <div className="mt-2 text-[11px] text-[#57534E]">
             {computedAreaDeficitSqFt > 0
               ? `${computedAreaDeficitSqFt} sq.ft deficit detected`
               : areaDeficitCost > 0
@@ -412,9 +407,9 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
       </div>
 
       {/* Bottom Legal Benchmark Footer */}
-      <div className="pt-3 border-t border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-400">
+      <div className="pt-3 border-t border-[#E7E5DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#57534E]">
         <div className="flex items-center gap-2">
-          <Scale className="w-4 h-4 text-emerald-400 shrink-0" />
+          <Scale className="w-4 h-4 text-[#14532D] shrink-0" />
           <span>
             RERA Section 13 caps booking forfeiture at 10%, and Section 18 requires equal delay interest (SBI MCLR + 2%).
           </span>
@@ -422,7 +417,7 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
         {onExploreExposure && (
           <button
             onClick={onExploreExposure}
-            className="text-emerald-400 hover:text-emerald-300 font-medium inline-flex items-center gap-1 transition-colors self-start sm:self-auto"
+            className="text-[#14532D] hover:text-[#0F3F22] font-semibold inline-flex items-center gap-1 transition-colors self-start sm:self-auto"
             type="button"
           >
             <span>View Flagged Clauses</span>

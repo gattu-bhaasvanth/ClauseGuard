@@ -20,7 +20,6 @@ import { Card } from "@/components/ui/Card";
 import { SeverityBadge } from "@/components/shared/SeverityBadge";
 import { Transaction } from "@/types/transaction";
 import { fetchTransactions, fetchTransactionById } from "@/lib/api";
-import { MOCK_ALL_TRANSACTIONS, MOCK_SKYVIEW_TRANSACTION } from "@/mock/demoData";
 
 const SEVERITY_ORDER: Record<string, number> = {
   CRITICAL: 4,
@@ -30,8 +29,9 @@ const SEVERITY_ORDER: Record<string, number> = {
 };
 
 export default function DashboardOverviewPage() {
-  const [transactions, setTransactions] = useState<Transaction[]>(MOCK_ALL_TRANSACTIONS);
-  const [featuredDetail, setFeaturedDetail] = useState<any>(MOCK_SKYVIEW_TRANSACTION);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [featuredDetail, setFeaturedDetail] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [showAll, setShowAll] = useState(false);
 
@@ -40,26 +40,31 @@ export default function DashboardOverviewPage() {
     fetchTransactions()
       .then((data) => {
         if (!active) return;
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           setTransactions(data);
 
-          // Select the highest-risk transaction (lowest health score, tie-broken by issuesCount)
-          const sortedByRisk = [...data].sort((a, b) => {
-            const scoreDiff = (a.healthScore ?? 100) - (b.healthScore ?? 100);
-            if (scoreDiff !== 0) return scoreDiff;
-            return (b.issuesCount ?? 0) - (a.issuesCount ?? 0);
-          });
-          const topTarget = sortedByRisk[0];
-          if (topTarget?.id) {
-            fetchTransactionById(topTarget.id)
-              .then((detail) => {
-                if (active && detail) setFeaturedDetail(detail);
-              })
-              .catch(() => {});
+          if (data.length > 0) {
+            // Select the highest-risk transaction (lowest health score, tie-broken by issuesCount)
+            const sortedByRisk = [...data].sort((a, b) => {
+              const scoreDiff = (a.healthScore ?? 100) - (b.healthScore ?? 100);
+              if (scoreDiff !== 0) return scoreDiff;
+              return (b.issuesCount ?? 0) - (a.issuesCount ?? 0);
+            });
+            const topTarget = sortedByRisk[0];
+            if (topTarget?.id) {
+              fetchTransactionById(topTarget.id)
+                .then((detail) => {
+                  if (active && detail) setFeaturedDetail(detail);
+                })
+                .catch(() => {});
+            }
           }
         }
       })
-      .catch((err) => console.error("Failed to load transactions for overview:", err));
+      .catch((err) => console.error("Failed to load transactions for overview:", err))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
     return () => {
       active = false;
@@ -89,13 +94,18 @@ export default function DashboardOverviewPage() {
   const totalDocs = transactions.reduce((acc, t) => acc + (t.documentsCount || 0), 0);
   const totalIssues = transactions.reduce((acc, t) => acc + (t.issuesCount || 0), 0);
 
-  // Derive Health Meter metrics dynamically from featured transaction detail
-  const featuredId = featuredDetail?.id || "skyview-a1204";
+  const fallbackTarget = transactions[0];
+  const featuredId = featuredDetail?.id || fallbackTarget?.id || "skyview-a1204";
+  const featuredProject =
+    featuredDetail?.property?.project || fallbackTarget?.property?.project || "";
+  const featuredUnit =
+    featuredDetail?.property?.unit || fallbackTarget?.property?.unit || "";
   const featuredLabel =
-    featuredDetail?.property?.project && featuredDetail?.property?.unit
-      ? `${featuredDetail.property.project} (${featuredDetail.property.unit})`
-      : featuredDetail?.title || "Transaction";
-  const featuredScore = featuredDetail?.healthScore ?? 74;
+    featuredProject && featuredUnit
+      ? `${featuredProject} (${featuredUnit})`
+      : featuredDetail?.title || fallbackTarget?.title || "Active Bundle";
+  const featuredScore =
+    featuredDetail?.healthScore ?? fallbackTarget?.healthScore ?? 100;
 
   const clauses: any[] = featuredDetail?.clauses || [];
   const totalClauses = Math.max(
@@ -118,7 +128,6 @@ export default function DashboardOverviewPage() {
       ? clauses.filter((c) => c.status === "RISK").length
       : featuredDetail?.risks?.length || 0;
 
-  // Derive Top Priority Discrepancy or Risk dynamically
   const topInconsistency = useMemo(() => {
     const list = featuredDetail?.inconsistencies || [];
     if (!list.length) return null;
@@ -140,27 +149,29 @@ export default function DashboardOverviewPage() {
   return (
     <div className="space-y-6">
       {/* Welcome Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-surface-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#E7E5DF]">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#1C1917]">
             Your Property Transactions
           </h1>
-          <p className="text-xs text-zinc-400 mt-1">
+          <p className="text-xs text-[#57534E] mt-1">
             Real-estate transaction bundles and cross-document intelligence reports
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Link href={`/dashboard/transactions/${featuredId}`}>
-            <Button variant="secondary" size="sm" className="gap-1.5 text-xs">
-              <Eye className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Highest Risk: {featuredLabel}</span>
-            </Button>
-          </Link>
-        </div>
+        {transactions.length > 0 && (
+          <div className="flex items-center gap-3">
+            <Link href={`/dashboard/transactions/${featuredId}`}>
+              <Button variant="secondary" size="sm" className="gap-1.5 text-xs">
+                <Eye className="w-3.5 h-3.5 text-[#14532D]" />
+                <span>Highest Risk: {featuredLabel}</span>
+              </Button>
+            </Link>
+          </div>
+        )}
       </div>
 
-      {/* Summary Cards Grid (3 KPI cards) */}
+      {/* Summary Cards Grid (3 KPI cards with 3D Tilt) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <MetricCard
           title="Active Transactions"
@@ -188,7 +199,7 @@ export default function DashboardOverviewPage() {
         />
       </div>
 
-      {/* Featured Highest-Risk Transaction Spotlight & Dynamic Health Meter */}
+      {/* Featured Highest-Risk Transaction Spotlight & Tactile 3D Health Dial */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <TransactionHealthScore
           score={featuredScore}
@@ -200,82 +211,97 @@ export default function DashboardOverviewPage() {
         />
 
         <Card className="lg:col-span-2 p-5 flex flex-col justify-between">
-          {activeSpotlight ? (
+          {loading && !featuredDetail ? (
+            <div className="flex flex-col items-center justify-center text-center py-10 space-y-2">
+              <p className="text-xs font-medium text-[#57534E]">
+                Loading live transaction health spotlight...
+              </p>
+            </div>
+          ) : activeSpotlight ? (
             <>
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
                   <div className="flex items-center gap-2">
                     <SeverityBadge
-                      type={topInconsistency ? "POTENTIAL_INCONSISTENCY" : (activeSpotlight.severity || "HIGH")}
+                      type={
+                        topInconsistency
+                          ? "POTENTIAL_INCONSISTENCY"
+                          : activeSpotlight.severity || "HIGH"
+                      }
                     />
-                    <span className="text-xs font-semibold text-zinc-200">
+                    <span className="text-xs font-semibold text-[#1C1917]">
                       Top Priority {topInconsistency ? "Discrepancy" : "Risk"} ({featuredLabel})
                     </span>
                   </div>
-                  <span className="text-[10px] text-zinc-500 font-mono">
+                  <span className="text-[10px] text-[#78716C] font-mono">
                     {topInconsistency ? "Cross-Document Comparison" : "Contract Clause Audit"}
                   </span>
                 </div>
 
-                <h3 className="text-sm font-semibold text-zinc-100 mb-1">
+                <h3 className="text-sm font-semibold text-[#1C1917] mb-1">
                   {activeSpotlight.title}
                 </h3>
-                <p className="text-xs text-zinc-400 mb-4 leading-relaxed">
+                <p className="text-xs text-[#57534E] mb-4 leading-relaxed">
                   {activeSpotlight.description || activeSpotlight.explanation}
                 </p>
 
                 {topInconsistency ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div className="p-3 rounded-lg bg-surface-subtle border border-surface-border">
-                      <span className="text-[10px] text-zinc-400 font-semibold uppercase block mb-1 truncate">
+                    <div className="p-3 rounded-lg bg-[#F9F8F5] border border-[#E7E5DF]">
+                      <span className="text-[10px] text-[#78716C] font-semibold uppercase block mb-1 truncate">
                         {topInconsistency.primaryEvidence?.documentName || "Source 1"}{" "}
                         (Pg {topInconsistency.primaryEvidence?.pageNumber || 1})
                       </span>
-                      <p className="italic text-zinc-300 text-[11px] line-clamp-3">
+                      <p className="italic text-[#57534E] text-[11px] line-clamp-3">
                         &ldquo;{topInconsistency.primaryEvidence?.excerpt}&rdquo;
                       </p>
                     </div>
 
-                    <div className="p-3 rounded-lg bg-purple-950/20 border border-purple-500/30">
-                      <span className="text-[10px] text-purple-400 font-semibold uppercase block mb-1 truncate">
+                    <div className="p-3 rounded-lg bg-[#FEF2F2]/75 border border-[#FECACA]">
+                      <span className="text-[10px] text-[#B91C1C] font-semibold uppercase block mb-1 truncate">
                         {topInconsistency.secondaryEvidence?.documentName || "Agreement"}{" "}
                         (Pg {topInconsistency.secondaryEvidence?.pageNumber || 1}
                         {topInconsistency.secondaryEvidence?.clauseNumber
                           ? `, ${topInconsistency.secondaryEvidence.clauseNumber}`
                           : ""})
                       </span>
-                      <p className="italic text-purple-200 text-[11px] line-clamp-3">
+                      <p className="italic text-[#1C1917] text-[11px] line-clamp-3">
                         &ldquo;{topInconsistency.secondaryEvidence?.excerpt}&rdquo;
                       </p>
                     </div>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div className="p-3 rounded-lg bg-surface-subtle border border-surface-border">
-                      <span className="text-[10px] text-zinc-400 font-semibold uppercase block mb-1 truncate">
-                        {topRisk.citation?.documentName || "Agreement"}{" "}
-                        ({topRisk.citation?.clauseNumber || `Page ${topRisk.citation?.pageNumber || 1}`})
+                    <div className="p-3 rounded-lg bg-[#F9F8F5] border border-[#E7E5DF]">
+                      <span className="text-[10px] text-[#78716C] font-semibold uppercase block mb-1 truncate">
+                        {topRisk.citation?.documentName || "Agreement"} (
+                        {topRisk.citation?.clauseNumber ||
+                          `Page ${topRisk.citation?.pageNumber || 1}`}
+                        )
                       </span>
-                      <p className="italic text-zinc-300 text-[11px] line-clamp-3">
+                      <p className="italic text-[#57534E] text-[11px] line-clamp-3">
                         &ldquo;{topRisk.citation?.excerpt || topRisk.explanation}&rdquo;
                       </p>
                     </div>
 
-                    <div className="p-3 rounded-lg bg-amber-950/20 border border-amber-500/30">
-                      <span className="text-[10px] text-amber-400 font-semibold uppercase block mb-1">
+                    <div className="p-3 rounded-lg bg-[#FFFBEB] border border-[#FDE68A]">
+                      <span className="text-[10px] text-[#B45309] font-semibold uppercase block mb-1">
                         Recommended Action
                       </span>
-                      <p className="text-amber-200 text-[11px] line-clamp-3">
-                        {topRisk.recommendationNote || topRisk.impact || "Negotiate amendment before signing."}
+                      <p className="text-[#1C1917] text-[11px] line-clamp-3">
+                        {topRisk.recommendationNote ||
+                          topRisk.impact ||
+                          "Negotiate amendment before signing."}
                       </p>
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="pt-4 mt-4 border-t border-surface-border flex items-center justify-between gap-3 flex-wrap">
-                <span className="text-xs text-zinc-500 line-clamp-1">
-                  {activeSpotlight.impact || "Review full transaction findings for quantified financial impact."}
+              <div className="pt-4 mt-4 border-t border-[#E7E5DF] flex items-center justify-between gap-3 flex-wrap">
+                <span className="text-xs text-[#78716C] line-clamp-1">
+                  {activeSpotlight.impact ||
+                    "Review full transaction findings for quantified financial impact."}
                 </span>
                 <Link href={`/dashboard/transactions/${featuredId}`}>
                   <Button variant="secondary" size="sm" className="gap-1.5 text-xs shrink-0">
@@ -287,18 +313,32 @@ export default function DashboardOverviewPage() {
             </>
           ) : (
             <div className="flex flex-col items-center justify-center text-center py-8 space-y-3">
-              <CheckCircle2 className="w-8 h-8 text-emerald-400" />
+              <CheckCircle2 className="w-8 h-8 text-[#15803D]" />
               <div className="space-y-1">
-                <h3 className="text-sm font-semibold text-zinc-100">
-                  No Discrepancies or High Risks Detected ({featuredLabel})
+                <h3 className="text-sm font-semibold text-[#1C1917]">
+                  {transactions.length === 0
+                    ? "No Transactions Yet"
+                    : `No Discrepancies or High Risks Detected (${featuredLabel})`}
                 </h3>
-                <p className="text-xs text-zinc-400 max-w-md">
-                  Analyzed clauses in this transaction bundle align with RERA standards.
+                <p className="text-xs text-[#57534E] max-w-md">
+                  {transactions.length === 0
+                    ? "Upload a transaction bundle to uncover cross-document mismatches and clause risks."
+                    : "Analyzed clauses in this transaction bundle align with RERA standards."}
                 </p>
               </div>
-              <Link href={`/dashboard/transactions/${featuredId}`}>
+              <Link
+                href={
+                  transactions.length === 0
+                    ? "/dashboard/transactions/new"
+                    : `/dashboard/transactions/${featuredId}`
+                }
+              >
                 <Button variant="secondary" size="sm" className="gap-1.5 text-xs">
-                  <span>Inspect Transaction Details</span>
+                  <span>
+                    {transactions.length === 0
+                      ? "Analyze a Transaction"
+                      : "Inspect Transaction Details"}
+                  </span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Button>
               </Link>
@@ -310,19 +350,19 @@ export default function DashboardOverviewPage() {
       {/* Inline Search + Consolidated Transactions Table */}
       <div className="space-y-3">
         <div className="relative">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#78716C] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search transactions by project, developer, unit, or city..."
-            className="w-full pl-9 pr-9 py-2 rounded-lg bg-surface border border-surface-border text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+            className="w-full pl-9 pr-9 py-2 rounded-lg bg-white border border-[#E7E5DF] text-xs text-[#1C1917] placeholder:text-[#78716C] shadow-sm focus:outline-none focus:border-[#14532D] transition-colors"
           />
           {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-[#1C1917] transition-colors"
               aria-label="Clear search"
             >
               <X className="w-3.5 h-3.5" />

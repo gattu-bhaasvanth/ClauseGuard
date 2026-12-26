@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { PriorityActionItem } from "@/types/copilot";
 import { CheckCircle2, ChevronRight } from "lucide-react";
 
@@ -10,17 +11,17 @@ interface PriorityActionListProps {
 }
 
 const CATEGORY_LABELS: Record<string, { label: string; style: string }> = {
-  NEGOTIATION: { label: "Negotiate Clause", style: "bg-purple-500/10 text-purple-300 border-purple-500/20" },
-  DOCUMENT_REQUEST: { label: "Request Document", style: "bg-blue-500/10 text-blue-300 border-blue-500/20" },
-  LEGAL_REVIEW: { label: "Legal Check", style: "bg-amber-500/10 text-amber-300 border-amber-500/20" },
-  PAYMENT_HOLD: { label: "Hold Payment", style: "bg-rose-500/10 text-rose-300 border-rose-500/20" },
+  NEGOTIATION: { label: "Negotiate Clause", style: "bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]" },
+  DOCUMENT_REQUEST: { label: "Request Document", style: "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]" },
+  LEGAL_REVIEW: { label: "Legal Check", style: "bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]" },
+  PAYMENT_HOLD: { label: "Hold Payment", style: "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]" },
 };
 
 const SEVERITY_BADGES: Record<string, string> = {
-  CRITICAL: "bg-rose-500/10 text-rose-400 border-rose-500/30",
-  HIGH: "bg-amber-500/10 text-amber-400 border-amber-500/30",
-  MEDIUM: "bg-blue-500/10 text-blue-400 border-blue-500/30",
-  LOW: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+  CRITICAL: "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]",
+  HIGH: "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]",
+  MEDIUM: "bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]",
+  LOW: "bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]",
 };
 
 const SEVERITY_RANK: Record<string, number> = {
@@ -89,41 +90,49 @@ export const PriorityActionList: React.FC<PriorityActionListProps> = ({
   onSelectAction,
 }) => {
   const actionItems = deduplicateActions(actions || []);
+  const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div className="rounded-xl bg-[#111622]/90 border border-zinc-800/90 p-5 shadow-lg">
-      <div className="flex items-center justify-between pb-4 border-b border-zinc-800/80 mb-4">
+    <div className="rounded-xl bg-white border border-[#E7E5DF] p-5 shadow-paper">
+      <div className="flex items-center justify-between pb-4 border-b border-[#E7E5DF] mb-4">
         <div>
-          <h3 className="text-base font-semibold text-zinc-100">
+          <h3 className="text-base font-semibold text-[#1C1917]">
             Priority Action Items Before You Sign
           </h3>
-          <p className="text-xs text-zinc-400 mt-0.5">
+          <p className="text-xs text-[#57534E] mt-0.5">
             Unique issues to clarify or ask the builder to change before signing
           </p>
         </div>
-        <span className="text-xs font-mono font-medium text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+        <span className="text-xs font-mono font-semibold text-[#14532D] bg-[#F0FDF4] px-2.5 py-1 rounded-full border border-[#BBF7D0]">
           {actionItems.length} {actionItems.length === 1 ? "Action Item" : "Action Items"}
         </span>
       </div>
 
       <div className="space-y-3">
         {actionItems.length === 0 ? (
-          <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 text-center text-xs text-zinc-400">
+          <div className="p-4 rounded-xl bg-[#F9F8F5] border border-[#E7E5DF] text-center text-xs text-[#57534E]">
             No priority action items required at this stage. All uploaded documents verified.
           </div>
         ) : (
           actionItems.map((act, index) => {
             const cat = CATEGORY_LABELS[act.category] || {
               label: act.category,
-              style: "bg-zinc-800 text-zinc-300 border-zinc-700",
+              style: "bg-[#F4F2EC] text-[#57534E] border-[#E7E5DF]",
             };
             const sev = SEVERITY_BADGES[act.severity] || SEVERITY_BADGES.MEDIUM;
 
             return (
-              <div
+              <motion.div
                 key={act.id}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0 : 0.22,
+                  delay: shouldReduceMotion ? 0 : Math.min(index * 0.05, 0.3),
+                  ease: "easeOut",
+                }}
                 onClick={() => onSelectAction?.(act)}
-                className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/70 hover:border-zinc-700 hover:bg-zinc-900/90 transition-all duration-200 cursor-pointer group"
+                className="p-4 rounded-xl bg-[#F9F8F5] border border-[#E7E5DF] hover:border-[#D6D3CB] hover:bg-white hover:shadow-paper-lift transition-all duration-200 cursor-pointer group"
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
@@ -135,7 +144,7 @@ export const PriorityActionList: React.FC<PriorityActionListProps> = ({
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <span className="font-mono text-xs font-semibold text-zinc-400 mt-0.5">
+                    <span className="font-mono text-xs font-semibold text-[#78716C] mt-0.5">
                       #{index + 1}
                     </span>
                     <div>
@@ -147,22 +156,22 @@ export const PriorityActionList: React.FC<PriorityActionListProps> = ({
                           {cat.label}
                         </span>
                         {act.clauseReference && (
-                          <span className="text-[11px] font-mono text-zinc-400 bg-zinc-800/80 px-2 py-0.5 rounded">
+                          <span className="text-[11px] font-mono text-[#57534E] bg-white border border-[#E7E5DF] px-2 py-0.5 rounded">
                             {act.clauseReference}
                           </span>
                         )}
                       </div>
-                      <h4 className="text-sm font-semibold text-zinc-100 group-hover:text-emerald-400 transition-colors">
+                      <h4 className="text-sm font-semibold text-[#1C1917] group-hover:text-[#14532D] transition-colors">
                         {act.title}
                       </h4>
-                      <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+                      <p className="text-xs text-[#57534E] mt-1 leading-relaxed">
                         {act.description}
                       </p>
                     </div>
                   </div>
 
                   <div className="shrink-0 sm:self-center">
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 group-hover:translate-x-0.5 transition-transform">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#14532D] group-hover:translate-x-0.5 transition-transform">
                       <span>See Why</span>
                       <ChevronRight className="w-4 h-4" />
                     </span>
@@ -170,14 +179,14 @@ export const PriorityActionList: React.FC<PriorityActionListProps> = ({
                 </div>
 
                 {/* Recommended Action Box */}
-                <div className="mt-3 p-2.5 rounded-lg bg-emerald-950/20 border border-emerald-900/30 text-xs text-emerald-300/90 flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <div className="mt-3 p-2.5 rounded-lg bg-[#F0FDF4] border border-[#BBF7D0] text-xs text-[#15803D] flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#14532D] shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-semibold text-emerald-300">What to ask for: </span>
-                    <span>{act.recommendedAction}</span>
+                    <span className="font-semibold text-[#14532D]">What to ask for: </span>
+                    <span className="text-[#1C1917]">{act.recommendedAction}</span>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })
         )}

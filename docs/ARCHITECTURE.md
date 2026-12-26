@@ -275,6 +275,6 @@ The Phase 10 Transaction Intelligence Copilot provides an interactive, evidence-
   - 4 core documents: Builder-Buyer Agreement (38 pages), Allotment Letter (6 pages), Payment Schedule (3 pages), Marketing Brochure (24 pages).
   - High-impact discrepancies: Carpet area shift (1,450 sq.ft brochure vs. 1,380 sq.ft BBA), possession date postponement (June 2027 allotment vs. Dec 2027 + 180-day grace in BBA).
   - Severe asymmetric risk: 18% buyer default penalty vs. Rs. 5/sq.ft builder delay compensation.
-- **Local Startup Simplicity**: Unified launch script `scripts/run_clauseguard.sh` starts FastAPI backend (port 8000) and Next.js frontend (port 3000) with clean signal handling and automatic environment validation.
+- **Local Startup Simplicity**: Unified launch script `backend/scripts/run_clauseguard.sh` starts FastAPI backend (port 8002) and Next.js frontend (port 3000) with clean signal handling and automatic environment validation.
 - **Verification Integrity**: 90 backend unit/integration tests and 23 frontend test suites running hermetically with 100% pass rate.
 

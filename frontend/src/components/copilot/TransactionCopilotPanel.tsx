@@ -5,7 +5,7 @@ import { CopilotChatMessage, CopilotCitation } from "@/types/copilot";
 import { CopilotMessageList } from "./CopilotMessageList";
 import { SuggestedPromptBar } from "./SuggestedPromptBar";
 import { queryCopilot } from "@/lib/api";
-import { X, Send, Sparkles, Loader2, Bot, Shield, Command } from "lucide-react";
+import { X, Send, Loader2, Bot, Shield, Command } from "lucide-react";
 import { openCommandPalette } from "@/lib/commandPaletteStore";
 
 interface TransactionCopilotPanelProps {
@@ -44,14 +44,12 @@ export const TransactionCopilotPanel: React.FC<TransactionCopilotPanelProps> = (
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Focus input when opened
   useEffect(() => {
     if (isOpen) {
       setTimeout(() => inputRef.current?.focus(), 150);
     }
   }, [isOpen]);
 
-  // Global Escape key listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
@@ -62,7 +60,6 @@ export const TransactionCopilotPanel: React.FC<TransactionCopilotPanelProps> = (
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Auto-scroll on new message
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -101,11 +98,12 @@ export const TransactionCopilotPanel: React.FC<TransactionCopilotPanelProps> = (
       };
 
       setMessages((prev) => [...prev, botMsg]);
-    } catch (err: any) {
+    } catch {
       const errorMsg: CopilotChatMessage = {
         id: `bot-err-${Date.now()}`,
         role: "assistant",
-        content: "An error occurred while evaluating your question. Please verify your query and try again.",
+        content:
+          "An error occurred while evaluating your question. Please verify your query and try again.",
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         grounded: false,
         refused: true,
@@ -120,29 +118,29 @@ export const TransactionCopilotPanel: React.FC<TransactionCopilotPanelProps> = (
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm transition-opacity duration-300"
+      className="fixed inset-0 z-50 flex justify-end bg-[#1C1917]/40 backdrop-blur-sm transition-opacity duration-300"
       role="dialog"
       aria-modal="true"
       aria-label="Transaction Copilot"
     >
-      <div className="w-full max-w-2xl bg-[#0b0e14] border-l border-zinc-800 h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300">
+      <div className="w-full max-w-2xl bg-[#F9F8F5] border-l border-[#E7E5DF] h-full flex flex-col shadow-paper-deep animate-in slide-in-from-right duration-300">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-zinc-800 bg-[#10141d]">
+        <div className="flex items-center justify-between p-4 border-b border-[#E7E5DF] bg-white">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-              <Bot className="w-5 h-5 text-emerald-400" />
+            <div className="p-2 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0]">
+              <Bot className="w-5 h-5 text-[#14532D]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-semibold text-zinc-100">
+                <h3 className="text-base font-semibold text-[#1C1917]">
                   Transaction Copilot
                 </h3>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0] font-semibold">
                   Grounded Mode
                 </span>
               </div>
-              <p className="text-xs text-zinc-400">
-                Multi-document synthesis & statutory verification for {bundleId}
+              <p className="text-xs text-[#57534E]">
+                Multi-document synthesis &amp; statutory verification for {bundleId}
               </p>
             </div>
           </div>
@@ -151,19 +149,21 @@ export const TransactionCopilotPanel: React.FC<TransactionCopilotPanelProps> = (
             <button
               onClick={() => openCommandPalette()}
               data-testid="copilot-command-palette-btn"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700 text-xs font-medium transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F4F2EC] hover:bg-[#EDEAE2] text-[#1C1917] border border-[#E7E5DF] text-xs font-medium transition-colors"
               title="Open Command Palette (⌘K)"
             >
-              <Command className="w-3.5 h-3.5 text-emerald-400" />
+              <Command className="w-3.5 h-3.5 text-[#14532D]" />
               <span>Palette</span>
-              <kbd className="text-[10px] font-mono text-zinc-400 bg-zinc-900 px-1 py-0.2 rounded border border-zinc-700">⌘K</kbd>
+              <kbd className="text-[10px] font-mono text-[#57534E] bg-white px-1 py-0.2 rounded border border-[#E7E5DF]">
+                ⌘K
+              </kbd>
             </button>
-            <kbd className="hidden sm:inline-block text-[10px] text-zinc-400 bg-zinc-800 px-2 py-1 rounded border border-zinc-700 font-mono">
+            <kbd className="hidden sm:inline-block text-[10px] text-[#57534E] bg-[#F4F2EC] px-2 py-1 rounded border border-[#E7E5DF] font-mono">
               ESC
             </kbd>
             <button
               onClick={onClose}
-              className="p-2 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors"
+              className="p-2 rounded-lg hover:bg-[#F4F2EC] text-[#57534E] hover:text-[#1C1917] transition-colors"
               aria-label="Close Copilot"
             >
               <X className="w-5 h-5" />
@@ -181,16 +181,16 @@ export const TransactionCopilotPanel: React.FC<TransactionCopilotPanelProps> = (
 
           {isLoading && (
             <div className="flex justify-start">
-              <div className="max-w-[80%] rounded-2xl bg-[#111622] border border-zinc-800 p-4 text-xs text-zinc-400 flex items-center gap-3">
-                <Loader2 className="w-4 h-4 text-emerald-400 animate-spin" />
-                <span>Scanning document chunks & synthesizing grounded citations...</span>
+              <div className="max-w-[80%] rounded-2xl bg-white border border-[#E7E5DF] shadow-paper p-4 text-xs text-[#57534E] flex items-center gap-3">
+                <Loader2 className="w-4 h-4 text-[#14532D] animate-spin" />
+                <span>Scanning document chunks &amp; synthesizing grounded citations...</span>
               </div>
             </div>
           )}
         </div>
 
         {/* Footer Input Area */}
-        <div className="p-4 border-t border-zinc-800 bg-[#0e121a]">
+        <div className="p-4 border-t border-[#E7E5DF] bg-white">
           <SuggestedPromptBar
             onSelectPrompt={(p) => handleSubmit(p)}
             disabled={isLoading}
@@ -210,12 +210,12 @@ export const TransactionCopilotPanel: React.FC<TransactionCopilotPanelProps> = (
               onChange={(e) => setInputQuery(e.target.value)}
               placeholder="Ask a question about this property transaction..."
               disabled={isLoading}
-              className="flex-1 bg-zinc-900 border border-zinc-700/80 rounded-xl px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 disabled:opacity-50 transition-colors"
+              className="flex-1 bg-[#F9F8F5] border border-[#E7E5DF] rounded-xl px-4 py-2.5 text-sm text-[#1C1917] placeholder-[#78716C] focus:outline-none focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] disabled:opacity-50 transition-colors"
             />
             <button
               type="submit"
               disabled={!inputQuery.trim() || isLoading}
-              className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-4 py-2.5 rounded-xl bg-[#14532D] hover:bg-[#0F3F22] text-white font-semibold text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm"
             >
               {isLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -226,8 +226,8 @@ export const TransactionCopilotPanel: React.FC<TransactionCopilotPanelProps> = (
             </button>
           </form>
 
-          <div className="mt-2 flex items-center justify-between text-[11px] text-zinc-400">
-            <span className="flex items-center gap-1 text-emerald-400">
+          <div className="mt-2 flex items-center justify-between text-[11px] text-[#78716C]">
+            <span className="flex items-center gap-1 text-[#15803D] font-medium">
               <Shield className="w-3 h-3" />
               100% Offline FastEmbed Embeddings
             </span>

@@ -15,7 +15,7 @@ export default function DashboardLayout({
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground">
+    <div className="min-h-screen flex bg-[#F9F8F5] text-[#1C1917]">
       {/* Global Command Palette (⌘K) */}
       <CommandPalette />
 
@@ -31,10 +31,10 @@ export default function DashboardLayout({
       {mobileSidebarOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#1C1917]/40 backdrop-blur-sm"
             onClick={() => setMobileSidebarOpen(false)}
           />
-          <div className="relative flex-1 flex flex-col max-w-xs w-full bg-surface z-50">
+          <div className="relative flex-1 flex flex-col max-w-xs w-full bg-white z-50 shadow-paper-deep">
             <Sidebar onClose={() => setMobileSidebarOpen(false)} />
           </div>
         </div>
@@ -48,7 +48,7 @@ export default function DashboardLayout({
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           {children}
         </main>
-        <div className="p-4 sm:p-6 border-t border-surface-border text-center max-w-7xl mx-auto w-full">
+        <div className="p-4 sm:p-6 border-t border-[#E7E5DF] text-center max-w-7xl mx-auto w-full">
           <LegalDisclaimerNotice variant="compact" className="justify-center" />
         </div>
       </div>

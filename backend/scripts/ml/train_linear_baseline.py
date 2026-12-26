@@ -14,7 +14,7 @@ from typing import Dict, List, Tuple, Any
 
 import numpy as np
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 TRAIN_PATH = PROJECT_ROOT / "data" / "datasets" / "real_estate_clauses" / "train.jsonl"
 VAL_PATH = PROJECT_ROOT / "data" / "datasets" / "real_estate_clauses" / "val.jsonl"
 TEST_PATH = PROJECT_ROOT / "data" / "datasets" / "real_estate_clauses" / "test.jsonl"

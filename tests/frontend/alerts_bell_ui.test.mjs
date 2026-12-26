@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const frontendRoot = path.resolve(__dirname, "..");
+const frontendRoot = path.resolve(__dirname, "../../frontend");
 
 describe("DashboardHeader Clean Navigation Tests", () => {
   const headerPath = path.join(frontendRoot, "src/components/layout/DashboardHeader.tsx");

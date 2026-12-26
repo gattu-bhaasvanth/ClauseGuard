@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const frontendRoot = path.resolve(__dirname, "..");
+const frontendRoot = path.resolve(__dirname, "../../frontend");
 
 describe("Phase 10 Frontend Intelligence & Copilot UI Integration Tests", () => {
   it("1. Phase 10 TypeScript types and definitions exist", () => {
@@ -82,7 +82,7 @@ describe("Phase 10 Frontend Intelligence & Copilot UI Integration Tests", () => 
     assert.ok(scriptContent.includes("clipboard.writeText"), "Should provide copy functionality");
   });
 
-  it("5. Timeline and Evidence Lineage components exist with 5 certainty states", () => {
+  it("5. Timeline components exist with 5 certainty states", () => {
     const timelinePath = path.join(frontendRoot, "src/components/copilot/IntelligentTimeline.tsx");
     assert.ok(fs.existsSync(timelinePath), "IntelligentTimeline.tsx should exist");
     const timeContent = fs.readFileSync(timelinePath, "utf-8");
@@ -96,16 +96,6 @@ describe("Phase 10 Frontend Intelligence & Copilot UI Integration Tests", () => 
     assert.ok(cardContent.includes("INFERRED"), "Should style INFERRED dates");
     assert.ok(cardContent.includes("MARKETING"), "Should style MARKETING dates");
     assert.ok(cardContent.includes("UNCERTAIN"), "Should style UNCERTAIN dates");
-
-    const graphPath = path.join(frontendRoot, "src/components/copilot/EvidenceLineageGraph.tsx");
-    assert.ok(fs.existsSync(graphPath), "EvidenceLineageGraph.tsx should exist");
-    const graphContent = fs.readFileSync(graphPath, "utf-8");
-    assert.ok(graphContent.includes("TRANSACTION"), "Should map TRANSACTION level");
-    assert.ok(graphContent.includes("DOCUMENT"), "Should map DOCUMENT level");
-    assert.ok(graphContent.includes("PAGE"), "Should map PAGE level");
-    assert.ok(graphContent.includes("CLAUSE"), "Should map CLAUSE level");
-    assert.ok(graphContent.includes("FINDING"), "Should map FINDING level");
-    assert.ok(graphContent.includes("EVIDENCE"), "Should map EVIDENCE level");
   });
 
   it("6. Executive Transaction Brief components exist with 7 sections and PDF export", () => {

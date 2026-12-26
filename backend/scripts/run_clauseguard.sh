@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # ClauseGuard — Unified Development & Demo Launcher
-# Launches the FastAPI backend (port 8000) and Next.js frontend (port 3000)
+# Launches the FastAPI backend (port 8002) and Next.js frontend (port 3000)
 # ==============================================================================
 
 set -e
 
-PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BACKEND_DIR="$PROJECT_ROOT/backend"
 FRONTEND_DIR="$PROJECT_ROOT/frontend"
 
@@ -60,8 +60,8 @@ cleanup() {
 }
 trap cleanup SIGINT SIGTERM EXIT
 
-# Terminate any conflicting/stale processes on ports 8000 and 3000
-for port in 8000 3000; do
+# Terminate any conflicting/stale processes on ports 8002 and 3000
+for port in 8002 3000; do
     STALE_PIDS=$(lsof -ti :$port 2>/dev/null || true)
     if [ -n "$STALE_PIDS" ]; then
         echo "⚠️  Clearing stale process on port $port (PID: $STALE_PIDS)..."
@@ -70,23 +70,23 @@ for port in 8000 3000; do
     fi
 done
 
-echo "🚀 [1/2] Starting FastAPI Backend on http://127.0.0.1:8000..."
+echo "🚀 [1/2] Starting FastAPI Backend on http://127.0.0.1:8002..."
 cd "$BACKEND_DIR"
-"$BACKEND_DIR/.venv/bin/uvicorn" app.main:app --host 127.0.0.1 --port 8000 &
+"$BACKEND_DIR/.venv/bin/uvicorn" app.main:app --host 127.0.0.1 --port 8002 &
 BACKEND_PID=$!
 
-echo "🚀 [2/2] Starting Next.js Production Server on http://localhost:3000..."
+echo "🚀 [2/2] Starting Next.js Dev Server on http://127.0.0.1:3000..."
 cd "$FRONTEND_DIR"
-npm start -- -p 3000 &
+npm run dev -- -H 127.0.0.1 -p 3000 &
 FRONTEND_PID=$!
 
 echo ""
 echo "================================================================================"
 echo "✨ ClauseGuard is live and operational!"
-echo "   - Frontend Web UI:        http://localhost:3000"
-echo "   - Demo Transaction:       http://localhost:3000/dashboard/transactions/skyview-a1204"
-echo "   - Interactive API Docs:   http://127.0.0.1:8000/docs"
-echo "   - Health & Probes:        http://127.0.0.1:8000/api/v1/health/ready"
+echo "   - Frontend Web UI:        http://127.0.0.1:3000"
+echo "   - Demo Transaction:       http://127.0.0.1:3000/dashboard/transactions/skyview-a1204"
+echo "   - Interactive API Docs:   http://127.0.0.1:8002/docs"
+echo "   - Health & Probes:        http://127.0.0.1:8002/api/v1/health"
 echo "================================================================================"
 echo "Press Ctrl+C at any time to gracefully terminate both services."
 echo ""

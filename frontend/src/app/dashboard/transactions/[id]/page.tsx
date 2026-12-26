@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   FileText,
   AlertTriangle,
@@ -9,7 +10,6 @@ import {
   Eye,
   Sparkles,
   Compass,
-  Scale,
   Calculator,
   MessageSquareText,
   ChevronDown,
@@ -35,9 +35,9 @@ import { PlaybookRulesChecklist } from "@/components/playbook/PlaybookRulesCheck
 import { usePlaybook } from "@/lib/playbookStore";
 import { TransactionBriefModal } from "@/components/copilot/TransactionBriefModal";
 import { ProcessingStatusPipeline } from "@/components/shared/ProcessingStatusPipeline";
+import { TiltCard } from "@/components/motion/TiltCard";
 import { fetchCommandCenter, fetchTimeline, fetchTransactionById } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 
 type DetailTab = "summary" | "issues" | "calculator" | "ask-ai";
 
@@ -47,6 +47,8 @@ export default function TransactionOverviewPage({
   params: { id: string };
 }) {
   const transactionId = params.id || "skyview-a1204";
+  const shouldReduceMotion = useReducedMotion();
+
   const [transaction, setTransaction] = useState<Transaction | any>(
     transactionId === "skyview-a1204" ? MOCK_SKYVIEW_TRANSACTION : null
   );
@@ -54,19 +56,16 @@ export default function TransactionOverviewPage({
   const [activeTab, setActiveTab] = useState<DetailTab>("summary");
   const [showDatesAndDocs, setShowDatesAndDocs] = useState(false);
 
-  // Live Playbook Strictness & Health Engine
   const {
     rules: playbookRules,
     score: liveHealthScore,
     delta: healthScoreDelta,
   } = usePlaybook(transaction?.healthScore || 74);
 
-  // Modals & Drawers
   const [isCopilotOpen, setIsCopilotOpen] = useState(false);
   const [isBriefModalOpen, setIsBriefModalOpen] = useState(false);
   const [explainFindingId, setExplainFindingId] = useState<string | null>(null);
 
-  // Command Center & Timeline Data
   const [commandCenterData, setCommandCenterData] = useState<any>(
     transactionId === "skyview-a1204" ? MOCK_COMMAND_CENTER_DATA : null
   );
@@ -122,7 +121,6 @@ export default function TransactionOverviewPage({
       });
   }, [transactionId]);
 
-  // Global Cmd+K / Ctrl+K shortcut to toggle Ask AI drawer
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -139,7 +137,6 @@ export default function TransactionOverviewPage({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isCopilotOpen, isBriefModalOpen, explainFindingId]);
 
-  // Listen for custom events or ?open= query param
   useEffect(() => {
     const handleOpenDossier = () => {
       setActiveTab("summary");
@@ -215,7 +212,7 @@ export default function TransactionOverviewPage({
           currentStage="VERIFYING"
           title="Analyzing Transaction"
           subtitle="Loading contract findings, risk scores, and document references"
-          className="w-full max-w-xl shadow-2xl border-emerald-500/20"
+          className="w-full max-w-xl border-[#BBF7D0]"
         />
       </div>
     );
@@ -230,15 +227,15 @@ export default function TransactionOverviewPage({
   return (
     <div className="space-y-6">
       {/* Single Clean Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-surface-border">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E7E5DF]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1C1917]">
             {transaction.title ||
               `${transaction.property?.project || "Custom Transaction"} — ${
                 transaction.property?.unit || "Unit"
               }`}
           </h1>
-          <p className="text-xs text-zinc-400 mt-1">
+          <p className="text-xs text-[#57534E] mt-1">
             {transaction.property?.location || "Location not specified"} • Developer:{" "}
             {transaction.property?.developer || "Not specified"}
           </p>
@@ -250,18 +247,18 @@ export default function TransactionOverviewPage({
             variant="emerald"
             size="sm"
             onClick={() => setIsCopilotOpen(true)}
-            className="gap-1.5 text-xs shadow-subtle-glow font-semibold"
+            className="gap-1.5 text-xs font-semibold"
           >
-            <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
+            <Sparkles className="w-3.5 h-3.5 text-[#BBF7D0]" />
             <span>Ask AI</span>
-            <kbd className="hidden sm:inline-block text-[9px] bg-emerald-700/40 text-zinc-950 font-mono px-1 rounded ml-1">
+            <kbd className="hidden sm:inline-block text-[9px] bg-[#0F3F22] text-white/90 font-mono px-1.5 py-0.5 rounded ml-1">
               ⌘K
             </kbd>
           </Button>
 
           <Link href={`/dashboard/transactions/${transaction.id}/analysis`}>
             <Button variant="secondary" size="sm" className="gap-1.5 text-xs">
-              <Eye className="w-3.5 h-3.5 text-zinc-400" />
+              <Eye className="w-3.5 h-3.5 text-[#57534E]" />
               <span>View Documents</span>
             </Button>
           </Link>
@@ -272,64 +269,64 @@ export default function TransactionOverviewPage({
             onClick={() => setIsBriefModalOpen(true)}
             className="gap-1.5 text-xs"
           >
-            <Download className="w-3.5 h-3.5 text-emerald-400" />
+            <Download className="w-3.5 h-3.5 text-[#14532D]" />
             <span>Download Report</span>
           </Button>
         </div>
       </div>
 
-      {/* 3 Clear KPI Cards */}
+      {/* 3 Clear KPI Cards with 3D Tilt & Tactile Gauge */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="p-4 flex items-center justify-between border-l-4 border-l-emerald-500">
+        <TiltCard className="p-4 flex items-center justify-between">
           <div>
-            <span className="text-[11px] uppercase font-semibold text-emerald-400 tracking-wider block">
+            <span className="text-[11px] uppercase font-semibold text-[#14532D] tracking-wider block">
               Health Score
             </span>
             <div className="flex items-baseline gap-1 mt-1">
-              <span className="text-2xl font-bold font-mono text-white">
+              <span className="text-2xl font-bold font-mono text-[#1C1917]">
                 {liveHealthScore}
               </span>
-              <span className="text-xs font-mono text-zinc-500">/100</span>
+              <span className="text-xs font-mono text-[#78716C]">/100</span>
             </div>
-            <span className="text-[11px] text-zinc-400 block mt-0.5">
+            <span className="text-[11px] text-[#57534E] block mt-0.5">
               {healthScoreDelta !== 0
                 ? `${healthScoreDelta > 0 ? "+" : ""}${healthScoreDelta} pts from RERA rules`
                 : "Overall contract safety score"}
             </span>
           </div>
           <TransactionHealthScore score={liveHealthScore} size="sm" showLabel={false} />
-        </Card>
+        </TiltCard>
 
-        <Card className="p-4 border-l-4 border-l-rose-500">
-          <span className="text-[11px] uppercase font-semibold text-rose-400 tracking-wider block">
+        <TiltCard className="p-4 bg-gradient-to-br from-white to-[#FEF2F2]/60">
+          <span className="text-[11px] uppercase font-semibold text-[#B91C1C] tracking-wider block">
             Money at Risk
           </span>
-          <span className="text-2xl font-bold font-mono text-rose-300 mt-1 block">
+          <span className="text-2xl font-bold font-mono text-[#B91C1C] mt-1 block">
             {effectiveCommandCenterData.financialExposure?.totalFinancialAtRiskFormatted || "₹0"}
           </span>
-          <span className="text-[11px] text-zinc-400 block mt-0.5">
+          <span className="text-[11px] text-[#57534E] block mt-0.5">
             {(effectiveCommandCenterData.financialExposure?.totalFinancialAtRisk || 0) > 0
               ? "Potential forfeiture & area loss"
               : "No extra financial risk detected"}
           </span>
-        </Card>
+        </TiltCard>
 
-        <Card className="p-4 border-l-4 border-l-amber-500">
-          <span className="text-[11px] uppercase font-semibold text-amber-400 tracking-wider block">
+        <TiltCard className="p-4 bg-gradient-to-br from-white to-[#FFFBEB]/65">
+          <span className="text-[11px] uppercase font-semibold text-[#B45309] tracking-wider block">
             Issues Found
           </span>
-          <span className="text-2xl font-bold font-mono text-amber-400 mt-1 block">
+          <span className="text-2xl font-bold font-mono text-[#B45309] mt-1 block">
             {totalIssuesCount}
           </span>
-          <span className="text-[11px] text-zinc-400 block mt-0.5">
+          <span className="text-[11px] text-[#57534E] block mt-0.5">
             {inconsistenciesCount} contradictions • {risksCount} risky clauses
           </span>
-        </Card>
+        </TiltCard>
       </div>
 
-      {/* 4 Plain-English Tabs */}
+      {/* 4 Plain-English Tabs with Framer Motion layoutId Sliding Pill */}
       <div className="space-y-5">
-        <div className="flex items-center gap-2 border-b border-surface-border pb-1 overflow-x-auto">
+        <div className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#F4F2EC] border border-[#E7E5DF] overflow-x-auto max-w-full">
           {[
             {
               id: "summary",
@@ -358,6 +355,7 @@ export default function TransactionOverviewPage({
             return (
               <button
                 key={tab.id}
+                type="button"
                 data-testid={tab.id === "ask-ai" ? "tab-ask-clauseguard-btn" : undefined}
                 onClick={() => {
                   setActiveTab(tab.id as DetailTab);
@@ -372,191 +370,234 @@ export default function TransactionOverviewPage({
                     }, 50);
                   }
                 }}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
+                className={`relative flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                   isActive
-                    ? "bg-zinc-800 text-white font-semibold border border-zinc-700/80 shadow-sm"
-                    : "text-zinc-400 hover:text-zinc-200 hover:bg-surface-subtle"
+                    ? "text-white font-semibold"
+                    : "text-[#57534E] hover:text-[#1C1917]"
                 }`}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId="transaction-tab-pill"
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 360, damping: 30 }
+                    }
+                    className="absolute inset-0 rounded-lg bg-[#14532D] shadow-sm"
+                  />
+                )}
                 <Icon
-                  className={`w-3.5 h-3.5 ${
-                    isActive ? "text-emerald-400" : "text-zinc-500"
+                  className={`relative z-10 w-3.5 h-3.5 ${
+                    isActive ? "text-[#BBF7D0]" : "text-[#78716C]"
                   }`}
                 />
-                <span>{tab.label}</span>
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Tab 1: Summary */}
-        {activeTab === "summary" && (
-          <TransactionCommandCenter
-            data={effectiveCommandCenterData}
-            onOpenCopilot={() => setIsCopilotOpen(true)}
-            onOpenIssues={() => setActiveTab("issues")}
-            onSelectRiskFinding={(id) => setExplainFindingId(id)}
-          />
-        )}
+        {/* Tab View Content with Smooth Fade Transition */}
+        <AnimatePresence mode="wait">
+          {activeTab === "summary" && (
+            <motion.div
+              key="tab-summary"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+            >
+              <TransactionCommandCenter
+                data={effectiveCommandCenterData}
+                documents={transaction.documents || []}
+                inconsistenciesCount={inconsistenciesCount}
+                onOpenCopilot={() => setIsCopilotOpen(true)}
+                onOpenIssues={() => setActiveTab("issues")}
+                onSelectRiskFinding={(id) => setExplainFindingId(id)}
+              />
+            </motion.div>
+          )}
 
-        {/* Tab 2: Issues & Risks (Contradictions + Risky Clauses + Optional Timeline/Docs) */}
-        {activeTab === "issues" && (
-          <div className="space-y-8">
-            {/* Contradictions across documents */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-sm font-semibold text-zinc-100">
-                    Document Contradictions ({inconsistenciesCount})
-                  </h2>
-                  <p className="text-xs text-zinc-400">
-                    Places where brochures or allotment letters disagree with the Builder-Buyer Agreement
-                  </p>
+          {activeTab === "issues" && (
+            <motion.div
+              key="tab-issues"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="space-y-8"
+            >
+              {/* Contradictions across documents */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-sm font-semibold text-[#1C1917]">
+                      Document Contradictions ({inconsistenciesCount})
+                    </h2>
+                    <p className="text-xs text-[#57534E]">
+                      Places where brochures or allotment letters disagree with the Builder-Buyer Agreement
+                    </p>
+                  </div>
                 </div>
+
+                {!transaction.inconsistencies || transaction.inconsistencies.length === 0 ? (
+                  <div className="p-6 rounded-xl bg-white border border-[#E7E5DF] shadow-paper text-center text-xs text-[#57534E] space-y-1">
+                    <p className="font-semibold text-[#1C1917]">
+                      No cross-document discrepancies detected
+                    </p>
+                    <p className="text-[#78716C]">
+                      Upload additional files (brochures, allotment letters, or schedules) to compare terms across documents.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {transaction.inconsistencies.map((inc: any) => (
+                      <InconsistencyCard
+                        key={inc.id}
+                        inconsistency={inc}
+                        transactionId={transaction.id}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
 
-              {!transaction.inconsistencies || transaction.inconsistencies.length === 0 ? (
-                <div className="p-6 rounded-xl bg-surface border border-surface-border text-center text-xs text-zinc-400 space-y-1">
-                  <p className="font-semibold text-zinc-300">
-                    No cross-document discrepancies detected
-                  </p>
-                  <p className="text-zinc-500">
-                    Upload additional files (brochures, allotment letters, or schedules) to compare terms across documents.
+              {/* Risky Contract Clauses */}
+              <div className="space-y-3">
+                <div>
+                  <h2 className="text-sm font-semibold text-[#1C1917]">
+                    Risky Contract Clauses ({risksCount})
+                  </h2>
+                  <p className="text-xs text-[#57534E]">
+                    One-sided penalties, high forfeiture caps, or handover clauses that work against the buyer
                   </p>
                 </div>
-              ) : (
-                <div className="space-y-4">
-                  {transaction.inconsistencies.map((inc: any) => (
-                    <InconsistencyCard
-                      key={inc.id}
-                      inconsistency={inc}
+
+                {!transaction.risks || transaction.risks.length === 0 ? (
+                  <div className="p-6 rounded-xl bg-white border border-[#E7E5DF] shadow-paper text-center text-xs text-[#57534E] space-y-1">
+                    <p className="font-semibold text-[#1C1917]">
+                      No high-priority contractual risks detected
+                    </p>
+                    <p className="text-[#78716C]">
+                      No aggressive forfeiture or delay compensation asymmetry clauses were flagged.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {transaction.risks.map((risk: any) => {
+                      const isPlaybookBreach = playbookRules.some(
+                        (r) =>
+                          r.enabled &&
+                          (r.violatingClauseIds.includes(risk.id) ||
+                            (risk.citation?.clauseNumber &&
+                              r.violatingClauseIds.some((v) =>
+                                risk.citation.clauseNumber.includes(
+                                  v.replace("cls-0", "Clause ")
+                                )
+                              )))
+                      );
+
+                      return (
+                        <div key={risk.id} className="relative">
+                          {isPlaybookBreach && (
+                            <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-mono text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] px-3 py-1 rounded-t-lg font-medium">
+                              <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C] shrink-0" />
+                              <span>Violates your active RERA Buyer Protection rules</span>
+                            </div>
+                          )}
+                          <RiskCard risk={risk} transactionId={transaction.id} />
+                          <div className="mt-2 flex justify-end">
+                            <button
+                              onClick={() => setExplainFindingId(risk.id)}
+                              className="text-xs text-[#14532D] hover:text-[#0F3F22] font-semibold inline-flex items-center gap-1 transition-colors"
+                            >
+                              <span>See plain-English explanation</span>
+                              <span>→</span>
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Collapsible Key Dates & Files */}
+              <div className="pt-2 border-t border-[#E7E5DF]">
+                <button
+                  type="button"
+                  onClick={() => setShowDatesAndDocs((prev) => !prev)}
+                  className="w-full flex items-center justify-between p-4 rounded-xl bg-white border border-[#E7E5DF] hover:border-[#D6D3CB] shadow-paper text-xs transition-colors"
+                >
+                  <div className="flex items-center gap-2 text-left">
+                    <FileText className="w-4 h-4 text-[#14532D] shrink-0" />
+                    <span className="font-semibold text-[#1C1917]">
+                      Key Dates &amp; Uploaded Documents ({effectiveTimelineData.totalEvents ?? 0}{" "}
+                      dates
+                      {(effectiveTimelineData.conflictingEventsCount || 0) > 0
+                        ? `, ${effectiveTimelineData.conflictingEventsCount} conflicts`
+                        : ""}
+                      )
+                    </span>
+                  </div>
+                  {showDatesAndDocs ? (
+                    <ChevronUp className="w-4 h-4 text-[#57534E]" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-[#57534E]" />
+                  )}
+                </button>
+
+                {showDatesAndDocs && (
+                  <div className="mt-4 space-y-6">
+                    <IntelligentTimeline
+                      timelineData={effectiveTimelineData}
+                      onInspectDocument={() => {}}
+                    />
+                    <DocumentTable
+                      documents={transaction.documents || []}
                       transactionId={transaction.id}
                     />
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Risky Contract Clauses */}
-            <div className="space-y-3">
-              <div>
-                <h2 className="text-sm font-semibold text-zinc-100">
-                  Risky Contract Clauses ({risksCount})
-                </h2>
-                <p className="text-xs text-zinc-400">
-                  One-sided penalties, high forfeiture caps, or handover clauses that work against the buyer
-                </p>
-              </div>
-
-              {!transaction.risks || transaction.risks.length === 0 ? (
-                <div className="p-6 rounded-xl bg-surface border border-surface-border text-center text-xs text-zinc-400 space-y-1">
-                  <p className="font-semibold text-zinc-300">
-                    No high-priority contractual risks detected
-                  </p>
-                  <p className="text-zinc-500">
-                    No aggressive forfeiture or delay compensation asymmetry clauses were flagged.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {transaction.risks.map((risk: any) => {
-                    const isPlaybookBreach = playbookRules.some(
-                      (r) =>
-                        r.enabled &&
-                        (r.violatingClauseIds.includes(risk.id) ||
-                          (risk.citation?.clauseNumber &&
-                            r.violatingClauseIds.some((v) =>
-                              risk.citation.clauseNumber.includes(
-                                v.replace("cls-0", "Clause ")
-                              )
-                            )))
-                    );
-
-                    return (
-                      <div key={risk.id} className="relative">
-                        {isPlaybookBreach && (
-                          <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-mono text-rose-300 bg-rose-500/15 border border-rose-500/30 px-3 py-1 rounded-t-lg">
-                            <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                            <span>Violates your active RERA Buyer Protection rules</span>
-                          </div>
-                        )}
-                        <RiskCard risk={risk} transactionId={transaction.id} />
-                        <div className="mt-2 flex justify-end">
-                          <button
-                            onClick={() => setExplainFindingId(risk.id)}
-                            className="text-xs text-emerald-400 hover:text-emerald-300 font-medium inline-flex items-center gap-1 transition-colors"
-                          >
-                            <span>See plain-English explanation</span>
-                            <span>→</span>
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Collapsible Key Dates & Files */}
-            <div className="pt-2 border-t border-surface-border">
-              <button
-                type="button"
-                onClick={() => setShowDatesAndDocs((prev) => !prev)}
-                className="w-full flex items-center justify-between p-4 rounded-xl bg-surface-subtle border border-surface-border hover:border-zinc-700 text-xs transition-colors"
-              >
-                <div className="flex items-center gap-2 text-left">
-                  <FileText className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span className="font-semibold text-zinc-200">
-                    Key Dates &amp; Uploaded Documents ({effectiveTimelineData.totalEvents ?? 0} dates
-                    {(effectiveTimelineData.conflictingEventsCount || 0) > 0
-                      ? `, ${effectiveTimelineData.conflictingEventsCount} conflicts`
-                      : ""}
-                    )
-                  </span>
-                </div>
-                {showDatesAndDocs ? (
-                  <ChevronUp className="w-4 h-4 text-zinc-400" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 text-zinc-400" />
+                  </div>
                 )}
-              </button>
+              </div>
+            </motion.div>
+          )}
 
-              {showDatesAndDocs && (
-                <div className="mt-4 space-y-6">
-                  <IntelligentTimeline
-                    timelineData={effectiveTimelineData}
-                    onInspectDocument={() => {}}
-                  />
-                  <DocumentTable
-                    documents={transaction.documents || []}
-                    transactionId={transaction.id}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+          {activeTab === "calculator" && (
+            <motion.div
+              key="tab-calculator"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="space-y-6"
+            >
+              <FinancialExposureCard
+                financial={effectiveCommandCenterData.financialExposure}
+                carpetAreaSqFt={transaction.property?.carpetAreaSqFt}
+                superAreaSqFt={transaction.property?.superAreaSqFt}
+                advertisedCarpetAreaSqFt={transaction.property?.advertisedCarpetAreaSqFt}
+                onExploreExposure={() => setActiveTab("issues")}
+              />
+              <PlaybookRulesChecklist baseScore={transaction.healthScore || 74} />
+            </motion.div>
+          )}
 
-        {/* Tab 3: Calculator & RERA Rules */}
-        {activeTab === "calculator" && (
-          <div className="space-y-6">
-            <FinancialExposureCard
-              financial={effectiveCommandCenterData.financialExposure}
-              carpetAreaSqFt={transaction.property?.carpetAreaSqFt}
-              superAreaSqFt={transaction.property?.superAreaSqFt}
-              advertisedCarpetAreaSqFt={transaction.property?.advertisedCarpetAreaSqFt}
-              onExploreExposure={() => setActiveTab("issues")}
-            />
-            <PlaybookRulesChecklist baseScore={transaction.healthScore || 74} />
-          </div>
-        )}
-
-        {/* Tab 4: Ask AI */}
-        {activeTab === "ask-ai" && (
-          <div id="ask-clauseguard-workspace" data-testid="rag-tab-panel">
-            <SemanticExplorationWorkspace transactionId={transaction.id} />
-          </div>
-        )}
+          {activeTab === "ask-ai" && (
+            <motion.div
+              key="tab-ask-ai"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              id="ask-clauseguard-workspace"
+              data-testid="rag-tab-panel"
+            >
+              <SemanticExplorationWorkspace transactionId={transaction.id} />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Ask AI Drawer (Cmd+K) */}

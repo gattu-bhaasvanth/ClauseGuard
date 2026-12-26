@@ -8,13 +8,11 @@ import { usePlaybook } from "@/lib/playbookStore";
 import { showToast } from "@/lib/toastStore";
 import {
   Search,
-  Sparkles,
   FileText,
   FileCode,
   Shield,
   Layers,
   BarChart3,
-  ExternalLink,
   Bot,
   Building,
   CheckCircle2,
@@ -47,7 +45,6 @@ export function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Sync initial query when opened
   useEffect(() => {
     if (isOpen) {
       setQuery(initialQuery || "");
@@ -56,7 +53,6 @@ export function CommandPalette() {
     }
   }, [isOpen, initialQuery]);
 
-  // Global Cmd+K / Ctrl+K keyboard shortcut
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -88,13 +84,12 @@ export function CommandPalette() {
     const isStrictActive = rules.every((r) => r.enabled);
 
     return [
-      // Quick Actions
       {
         id: "act-demand-dossier",
         title: "Generate Developer Demand Dossier",
         subtitle: "Automated legal notice compiling all High risks & RERA citations",
         category: "Actions",
-        icon: <Scale className="w-4 h-4 text-emerald-400" />,
+        icon: <Scale className="w-4 h-4 text-[#14532D]" />,
         badge: "Negotiation",
         shortcut: "↵",
         onSelect: () => {
@@ -116,14 +111,14 @@ export function CommandPalette() {
         title: "Open AI Redline & Counter-Draft Studio",
         subtitle: "Deep document viewer with synchronized clause diffs & 3 negotiation postures",
         category: "Actions",
-        icon: <FileCode className="w-4 h-4 text-emerald-400" />,
+        icon: <FileCode className="w-4 h-4 text-[#14532D]" />,
         badge: "Studio",
         onSelect: () => {
           close();
-          router.push("/dashboard/transactions/skyview-a1204/analysis");
+          router.push(`/dashboard/transactions/${activeTxId}/analysis`);
           showToast({
             title: "Navigating to Legal Redlining Studio",
-            message: "Loading SkyView A-1204 document bundle diffs...",
+            message: "Loading document bundle viewer and clause diffs...",
             type: "info",
           });
         },
@@ -133,11 +128,11 @@ export function CommandPalette() {
         title: "Simulate Delay & Financial Exposure",
         subtitle: "Real-time dual sliders for delay months (0-36) and property consideration",
         category: "Actions",
-        icon: <Sliders className="w-4 h-4 text-amber-400" />,
+        icon: <Sliders className="w-4 h-4 text-[#B45309]" />,
         badge: "Simulator",
         onSelect: () => {
           close();
-          router.push("/dashboard/transactions/skyview-a1204");
+          router.push(`/dashboard/transactions/${activeTxId}`);
           setTimeout(() => {
             const el = document.getElementById("delay-exposure-simulator");
             if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -156,7 +151,7 @@ export function CommandPalette() {
           ? "Currently in Strict Mode (all 5 statutory protections enforced)"
           : "Turn on 10% forfeiture cap, mutual interest parity, & escrow checks",
         category: "Actions",
-        icon: <Shield className="w-4 h-4 text-blue-400" />,
+        icon: <Shield className="w-4 h-4 text-[#1D4ED8]" />,
         badge: isStrictActive ? "Strict Active" : "Playbook",
         onSelect: () => {
           close();
@@ -175,14 +170,14 @@ export function CommandPalette() {
         title: "Run Cross-Document Discrepancy Audit",
         subtitle: "Inspect side-by-side conflicts across Agreement, Brochure, & Allotment Letter",
         category: "Actions",
-        icon: <Layers className="w-4 h-4 text-purple-400" />,
+        icon: <Layers className="w-4 h-4 text-[#6D28D9]" />,
         badge: "Audit",
         onSelect: () => {
           close();
-          router.push("/dashboard/transactions/skyview-a1204/analysis");
+          router.push(`/dashboard/transactions/${activeTxId}/analysis`);
           showToast({
             title: "Cross-Document Conflict Audit",
-            message: "Inspecting 4 multi-document discrepancies...",
+            message: "Inspecting multi-document discrepancies...",
             type: "info",
           });
         },
@@ -192,7 +187,7 @@ export function CommandPalette() {
         title: "Download Executive Brief PDF",
         subtitle: "7-section evidence-backed executive transaction summary",
         category: "Actions",
-        icon: <Download className="w-4 h-4 text-emerald-400" />,
+        icon: <Download className="w-4 h-4 text-[#14532D]" />,
         badge: "PDF Export",
         onSelect: () => {
           close();
@@ -209,7 +204,7 @@ export function CommandPalette() {
         title: "Ask Transaction Copilot",
         subtitle: "100% grounded AI copilot for contractual questions & citations",
         category: "Actions",
-        icon: <Bot className="w-4 h-4 text-teal-400" />,
+        icon: <Bot className="w-4 h-4 text-[#14532D]" />,
         badge: "Copilot",
         onSelect: () => {
           close();
@@ -225,11 +220,11 @@ export function CommandPalette() {
         title: "Open ML Diagnostics Hub & Benchmarks",
         subtitle: "Model comparison, F1 score benchmarks, and live classification sandbox",
         category: "Actions",
-        icon: <BarChart3 className="w-4 h-4 text-cyan-400" />,
-        badge: "Settings",
+        icon: <BarChart3 className="w-4 h-4 text-[#57534E]" />,
+        badge: "Insights",
         onSelect: () => {
           close();
-          router.push("/dashboard/settings");
+          router.push("/dashboard/insights");
           showToast({
             title: "ML Diagnostics Hub",
             message: "Viewing hybrid model evaluation and benchmarks",
@@ -242,7 +237,7 @@ export function CommandPalette() {
         title: "Upload New Transaction Bundle",
         subtitle: "Ingest and analyze a new Builder-Buyer agreement bundle",
         category: "Actions",
-        icon: <FileText className="w-4 h-4 text-emerald-400" />,
+        icon: <FileText className="w-4 h-4 text-[#14532D]" />,
         badge: "New",
         onSelect: () => {
           close();
@@ -254,87 +249,63 @@ export function CommandPalette() {
       {
         id: "tx-skyview",
         title: "SkyView Tower B — Unit A-1204",
-        subtitle: "Bangalore Luxury 3BHK • ₹1.45 Cr • High Risk (Score: 74)",
+        subtitle: "Sample Showcase • ₹1.42 Cr • High Risk",
         category: "Transactions",
-        icon: <Building className="w-4 h-4 text-emerald-400" />,
-        badge: "Active Bundle",
+        icon: <Building className="w-4 h-4 text-[#14532D]" />,
+        badge: "Demo Bundle",
         onSelect: () => {
           close();
           router.push("/dashboard/transactions/skyview-a1204");
         },
       },
-      {
-        id: "tx-harbor-crest",
-        title: "Harbor Crest Residences — Unit 802",
-        subtitle: "Mumbai Coastal Promenade • ₹2.85 Cr • Moderate Risk (Score: 82)",
-        category: "Transactions",
-        icon: <Building className="w-4 h-4 text-zinc-400" />,
-        badge: "Verified Bundle",
-        onSelect: () => {
-          close();
-          router.push("/dashboard/transactions/harbor-crest-802");
-        },
-      },
-      {
-        id: "tx-greenfield",
-        title: "Greenfield Heights — Unit C-401",
-        subtitle: "Gurgaon Golf Course Ext • ₹1.15 Cr • Safe Baseline (Score: 91)",
-        category: "Transactions",
-        icon: <Building className="w-4 h-4 text-zinc-400" />,
-        badge: "Complete",
-        onSelect: () => {
-          close();
-          router.push("/dashboard/transactions/greenfield-c401");
-        },
-      },
 
-      // Documents in Active Bundle
+      // Documents
       {
         id: "doc-agreement-sale",
         title: "Agreement for Sale (Builder-Buyer Contract)",
-        subtitle: "38 Clauses • Primary executed legal instrument with delay & penalty clauses",
+        subtitle: "Executed legal instrument with delay & penalty clauses",
         category: "Documents",
-        icon: <FileText className="w-4 h-4 text-rose-400" />,
-        badge: "4 High Risks",
+        icon: <FileText className="w-4 h-4 text-[#B91C1C]" />,
+        badge: "Contract",
         onSelect: () => {
           close();
-          router.push("/dashboard/transactions/skyview-a1204/analysis");
+          router.push(`/dashboard/transactions/${activeTxId}/analysis`);
         },
       },
       {
         id: "doc-allotment-letter",
         title: "Allotment Letter & Booking Confirmation",
-        subtitle: "8 Pages • Contains conflicting possession date of Oct 2026",
+        subtitle: "Provisional allotment and promised handover schedule",
         category: "Documents",
-        icon: <FileText className="w-4 h-4 text-amber-400" />,
-        badge: "Conflict",
+        icon: <FileText className="w-4 h-4 text-[#B45309]" />,
+        badge: "Allotment",
         onSelect: () => {
           close();
-          router.push("/dashboard/transactions/skyview-a1204/analysis");
+          router.push(`/dashboard/transactions/${activeTxId}/analysis`);
         },
       },
       {
         id: "doc-brochure",
         title: "Project Marketing Brochure & Amenities",
-        subtitle: "14 Pages • Promises 1,420 sq.ft carpet vs 1,210 sq.ft actual certificate",
+        subtitle: "Advertised carpet area specs and delivery timelines",
         category: "Documents",
-        icon: <FileText className="w-4 h-4 text-blue-400" />,
-        badge: "Discrepancy",
+        icon: <FileText className="w-4 h-4 text-[#1D4ED8]" />,
+        badge: "Brochure",
         onSelect: () => {
           close();
-          router.push("/dashboard/transactions/skyview-a1204/analysis");
+          router.push(`/dashboard/transactions/${activeTxId}/analysis`);
         },
       },
       {
-        id: "doc-rera-cert",
-        title: "RERA Registration Certificate",
-        subtitle: "PRM/KA/RERA/1251/310/PR/171015/000451 • Statutory baseline",
+        id: "doc-repository",
+        title: "Browse All Uploaded Documents",
+        subtitle: "Inspect indexed agreements, allotment letters, and schedules",
         category: "Documents",
-        icon: <CheckCircle2 className="w-4 h-4 text-emerald-400" />,
-        badge: "Statutory",
+        icon: <FileText className="w-4 h-4 text-[#14532D]" />,
+        badge: "Repository",
         onSelect: () => {
           close();
-          router.push("/dashboard/transactions/skyview-a1204/analysis");
+          router.push("/dashboard/documents");
         },
       },
 
@@ -344,11 +315,11 @@ export function CommandPalette() {
         title: "RERA Section 18: Possession Delay Compensation",
         subtitle: "Mandates developer pay interest at SBI MCLR + 2% for every month of delayed handover",
         category: "Statutory",
-        icon: <Scale className="w-4 h-4 text-emerald-400" />,
+        icon: <Scale className="w-4 h-4 text-[#14532D]" />,
         badge: "Sec 18",
         onSelect: () => {
           close();
-          router.push("/dashboard/transactions/skyview-a1204#simulator");
+          router.push(`/dashboard/transactions/${activeTxId}#simulator`);
         },
       },
       {
@@ -356,7 +327,7 @@ export function CommandPalette() {
         title: "RERA Section 13(1): Earnest Money Forfeiture Cap",
         subtitle: "Developer cannot accept or forfeit more than 10% of total consideration as deposit",
         category: "Statutory",
-        icon: <Scale className="w-4 h-4 text-emerald-400" />,
+        icon: <Scale className="w-4 h-4 text-[#14532D]" />,
         badge: "Sec 13(1)",
         onSelect: () => {
           close();
@@ -368,7 +339,7 @@ export function CommandPalette() {
         title: "RERA Section 14(2): 2/3 Allottee Consent Rule",
         subtitle: "Strict ban on layout or amenity alterations without 2/3 written buyer consent",
         category: "Statutory",
-        icon: <Scale className="w-4 h-4 text-emerald-400" />,
+        icon: <Scale className="w-4 h-4 text-[#14532D]" />,
         badge: "Sec 14(2)",
         onSelect: () => {
           close();
@@ -378,7 +349,6 @@ export function CommandPalette() {
     ];
   }, [activeTxId, close, isOnTxDetail, router, rules, setAllRules]);
 
-  // Filter items based on query
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return allItems;
@@ -392,7 +362,6 @@ export function CommandPalette() {
     );
   }, [allItems, query]);
 
-  // Handle keyboard arrow navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -410,7 +379,6 @@ export function CommandPalette() {
     }
   };
 
-  // Ensure selected index is in view
   useEffect(() => {
     if (listRef.current) {
       const selectedEl = listRef.current.querySelector(
@@ -426,20 +394,20 @@ export function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-[#1C1917]/40 backdrop-blur-sm animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
       aria-label="Command & Search Palette"
       onClick={close}
     >
       <div
-        className="w-full max-w-2xl bg-[#0c1017] border border-zinc-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-in zoom-in-95 duration-150"
+        className="w-full max-w-2xl bg-white border border-[#E7E5DF] rounded-2xl shadow-paper-deep overflow-hidden flex flex-col max-h-[80vh] animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-zinc-800 bg-[#10141e]">
-          <Search className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E7E5DF] bg-[#F9F8F5]">
+          <Search className="w-5 h-5 text-[#14532D] flex-shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -449,7 +417,7 @@ export function CommandPalette() {
               setSelectedIndex(0);
             }}
             placeholder="Type a command, jump to document, or search RERA rules..."
-            className="flex-1 bg-transparent text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none"
+            className="flex-1 bg-transparent text-sm text-[#1C1917] placeholder-[#78716C] focus:outline-none"
             aria-autocomplete="list"
           />
           {query ? (
@@ -458,27 +426,27 @@ export function CommandPalette() {
                 setQuery("");
                 inputRef.current?.focus();
               }}
-              className="p-1 rounded text-zinc-500 hover:text-zinc-300"
+              className="p-1 rounded text-[#78716C] hover:text-[#1C1917]"
               aria-label="Clear query"
             >
               <X className="w-4 h-4" />
             </button>
           ) : (
-            <kbd className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800/80 text-zinc-400 border border-zinc-700">
+            <kbd className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F4F2EC] text-[#57534E] border border-[#E7E5DF]">
               ESC
             </kbd>
           )}
         </div>
 
         {/* Results List */}
-        <div ref={listRef} className="flex-1 overflow-y-auto p-2 divide-y divide-zinc-800/40">
+        <div ref={listRef} className="flex-1 overflow-y-auto p-2 divide-y divide-[#F4F2EC]">
           {filteredItems.length === 0 ? (
             <div className="py-12 px-4 text-center">
-              <AlertTriangle className="w-8 h-8 text-amber-400 mx-auto mb-2 opacity-80" />
-              <div className="text-sm font-semibold text-zinc-300">
+              <AlertTriangle className="w-8 h-8 text-[#B45309] mx-auto mb-2 opacity-80" />
+              <div className="text-sm font-semibold text-[#1C1917]">
                 No matching commands found
               </div>
-              <p className="text-xs text-zinc-500 mt-1">
+              <p className="text-xs text-[#78716C] mt-1">
                 Try searching for &quot;Demand Dossier&quot;, &quot;RERA&quot;, &quot;Delay&quot;, or &quot;Agreement&quot;.
               </p>
             </div>
@@ -493,8 +461,8 @@ export function CommandPalette() {
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${
                     isSelected
-                      ? "bg-emerald-500/10 border-l-2 border-emerald-400 text-zinc-100"
-                      : "text-zinc-300 hover:bg-zinc-800/50"
+                      ? "bg-[#F0FDF4] border border-[#BBF7D0] text-[#1C1917]"
+                      : "text-[#57534E] hover:bg-[#F4F2EC]/70"
                   }`}
                   role="option"
                   aria-selected={isSelected}
@@ -503,35 +471,35 @@ export function CommandPalette() {
                     <div
                       className={`p-2 rounded-lg border flex-shrink-0 ${
                         isSelected
-                          ? "bg-emerald-500/20 border-emerald-500/30"
-                          : "bg-zinc-800/60 border-zinc-700/60"
+                          ? "bg-white border-[#BBF7D0]"
+                          : "bg-[#F9F8F5] border-[#E7E5DF]"
                       }`}
                     >
                       {item.icon}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-zinc-100 truncate">
+                        <span className="text-xs font-semibold text-[#1C1917] truncate">
                           {item.title}
                         </span>
                         {item.badge && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">
+                          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#F4F2EC] text-[#57534E] border border-[#E7E5DF]">
                             {item.badge}
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-zinc-400 truncate mt-0.5">
+                      <p className="text-[11px] text-[#57534E] truncate mt-0.5">
                         {item.subtitle}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 flex-shrink-0 ml-3">
-                    <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">
+                    <span className="text-[10px] font-mono text-[#78716C] uppercase tracking-wider">
                       {item.category}
                     </span>
                     {isSelected && (
-                      <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-emerald-400 border border-emerald-500/30">
+                      <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white text-[#14532D] border border-[#BBF7D0]">
                         ↵
                       </kbd>
                     )}
@@ -543,29 +511,29 @@ export function CommandPalette() {
         </div>
 
         {/* Footer Palette Bar */}
-        <div className="px-4 py-2.5 border-t border-zinc-800 bg-[#0a0d14] flex items-center justify-between text-[11px] text-zinc-500">
+        <div className="px-4 py-2.5 border-t border-[#E7E5DF] bg-[#F9F8F5] flex items-center justify-between text-[11px] text-[#78716C]">
           <div className="flex items-center gap-3">
             <span>
-              <kbd className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700 font-mono text-[10px]">
+              <kbd className="px-1.5 py-0.5 rounded bg-white text-[#57534E] border border-[#E7E5DF] font-mono text-[10px]">
                 ↑↓
               </kbd>{" "}
               Navigate
             </span>
             <span>
-              <kbd className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700 font-mono text-[10px]">
+              <kbd className="px-1.5 py-0.5 rounded bg-white text-[#57534E] border border-[#E7E5DF] font-mono text-[10px]">
                 ↵
               </kbd>{" "}
               Select
             </span>
             <span>
-              <kbd className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700 font-mono text-[10px]">
+              <kbd className="px-1.5 py-0.5 rounded bg-white text-[#57534E] border border-[#E7E5DF] font-mono text-[10px]">
                 ESC
               </kbd>{" "}
               Close
             </span>
           </div>
-          <div className="flex items-center gap-1.5 text-emerald-400 font-mono text-[10px]">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="flex items-center gap-1.5 text-[#14532D] font-mono text-[10px] font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#14532D] animate-pulse" />
             <span>ClauseGuard Command Center</span>
           </div>
         </div>

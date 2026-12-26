@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 from typing import Dict, Any
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 CANDIDATE_C_PATH = PROJECT_ROOT / "data" / "models" / "candidate_c_prototype.json"
 BAKEOFF_PATH = PROJECT_ROOT / "data" / "models" / "bakeoff_comparison.json"
 PRODUCTION_MODEL_PATH = PROJECT_ROOT / "data" / "models" / "production_clause_model.json"

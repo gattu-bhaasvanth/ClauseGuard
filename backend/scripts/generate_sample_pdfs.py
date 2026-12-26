@@ -71,7 +71,7 @@ def create_sample_scanned_pdf(output_path: Path):
 
 
 if __name__ == "__main__":
-    root_dir = Path(__file__).resolve().parent.parent
+    root_dir = Path(__file__).resolve().parent.parent.parent
     samples_dir = root_dir / "data" / "samples"
     create_sample_digital_pdf(samples_dir / "sample_digital_agreement.pdf")
     create_sample_scanned_pdf(samples_dir / "sample_scanned_deed.pdf")

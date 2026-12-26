@@ -10,27 +10,41 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#09090b",
-        foreground: "#f4f4f5",
+        background: "#F9F8F5",
+        foreground: "#1C1917",
+        ink: {
+          DEFAULT: "#1C1917",
+          body: "#57534E",
+          muted: "#78716C",
+          subtle: "#A8A29E",
+        },
         surface: {
-          DEFAULT: "#121215",
-          base: "#0f0f12",
-          subtle: "#18181b",
-          hover: "#222226",
-          border: "#27272a",
-          highlight: "#2e2e33",
+          DEFAULT: "#FFFFFF",
+          base: "#F9F8F5",
+          subtle: "#F4F2EC",
+          hover: "#EDEAE2",
+          border: "#E7E5DF",
+          highlight: "#D6D3CB",
         },
         brand: {
-          50: "#ecfdf5",
-          100: "#d1fae5",
-          200: "#a7f3d0",
-          300: "#6ee7b7",
-          400: "#34d399",
-          500: "#10b981", // Emerald accent
-          600: "#059669",
-          700: "#047857",
-          800: "#065f46",
-          900: "#064e3b",
+          50: "#F0FDF4",
+          100: "#DCFCE7",
+          200: "#BBF7D0",
+          300: "#86EFAC",
+          400: "#4ADE80",
+          500: "#15803D",
+          600: "#166534",
+          700: "#14532D",
+          800: "#0F3F22",
+          900: "#0B2E18",
+        },
+        risk: {
+          critical: "#B91C1C",
+          "critical-bg": "#FEF2F2",
+          warning: "#B45309",
+          "warning-bg": "#FFFBEB",
+          safe: "#15803D",
+          "safe-bg": "#F0FDF4",
         },
       },
       fontFamily: {
@@ -43,6 +57,13 @@ const config: Config = {
           "Arial",
           "sans-serif",
         ],
+        serif: [
+          "'Iowan Old Style'",
+          "'Palatino Linotype'",
+          "Georgia",
+          "Cambria",
+          "serif",
+        ],
         mono: [
           "ui-monospace",
           "SFMono-Regular",
@@ -53,8 +74,16 @@ const config: Config = {
         ],
       },
       boxShadow: {
-        "subtle-glow": "0 0 20px -5px rgba(16, 185, 129, 0.15)",
-        "card": "0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.2)",
+        paper:
+          "0 1px 2px rgba(28, 25, 23, 0.04), 0 4px 12px -2px rgba(28, 25, 23, 0.06)",
+        "paper-lift":
+          "0 2px 6px rgba(28, 25, 23, 0.05), 0 12px 28px -6px rgba(28, 25, 23, 0.10)",
+        "paper-deep":
+          "0 6px 12px rgba(28, 25, 23, 0.07), 0 24px 48px -12px rgba(28, 25, 23, 0.14)",
+        "forest-glow":
+          "0 2px 8px rgba(20, 83, 45, 0.18), 0 8px 20px -4px rgba(20, 83, 45, 0.14)",
+        "subtle-glow": "0 2px 12px -2px rgba(20, 83, 45, 0.16)",
+        card: "0 1px 2px rgba(28, 25, 23, 0.04), 0 4px 12px -2px rgba(28, 25, 23, 0.06)",
       },
     },
   },

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const frontendRoot = path.resolve(__dirname, "..");
+const frontendRoot = path.resolve(__dirname, "../../frontend");
 
 describe("Custom Transaction Client-Side Crash Prevention & Safe Rendering Tests", () => {
   it("1. Launching a newly created transaction with one uploaded document does not produce a client-side exception", () => {

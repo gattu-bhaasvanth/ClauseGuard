@@ -20,7 +20,7 @@ from typing import Dict, List, Tuple, Any
 import numpy as np
 from fastembed import TextEmbedding
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 CACHE_DIR = PROJECT_ROOT / "data" / "embeddings" / "fastembed"
 TEST_PATH = PROJECT_ROOT / "data" / "datasets" / "real_estate_clauses" / "test.jsonl"
 BASELINE_PATH = PROJECT_ROOT / "data" / "models" / "baseline_report.json"

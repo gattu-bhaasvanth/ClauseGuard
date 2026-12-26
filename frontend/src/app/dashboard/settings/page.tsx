@@ -20,11 +20,11 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div className="pb-4 border-b border-surface-border">
-        <h1 className="text-2xl font-bold tracking-tight text-white">
+      <div className="pb-4 border-b border-[#E7E5DF]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#1C1917]">
           Settings &amp; Audit Playbook
         </h1>
-        <p className="text-xs text-zinc-400 mt-1">
+        <p className="text-xs text-[#57534E] mt-1">
           Configure statutory compliance rules, backend runtime, and LLM provider preferences
         </p>
       </div>
@@ -34,14 +34,14 @@ export default function SettingsPage() {
 
       {/* Compact System & LLM Provider Card */}
       <Card className="p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-surface-border">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E7E5DF]">
           <div className="flex items-center gap-2">
-            <Server className="w-4 h-4 text-emerald-400" />
-            <h2 className="text-sm font-semibold text-zinc-100">
+            <Server className="w-4 h-4 text-[#14532D]" />
+            <h2 className="text-sm font-semibold text-[#1C1917]">
               System &amp; LLM Provider
             </h2>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 self-start sm:self-auto">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0] self-start sm:self-auto">
             <CheckCircle2 className="w-3.5 h-3.5" />
             {healthData ? "Online & Synchronized" : "Local Embedded Mode"}
           </span>
@@ -49,29 +49,29 @@ export default function SettingsPage() {
 
         {/* Compact System Info Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div className="p-3 rounded-lg bg-surface-subtle border border-surface-border">
-            <span className="text-[10px] text-zinc-400 uppercase font-semibold block mb-1">
+          <div className="p-3 rounded-lg bg-[#F9F8F5] border border-[#E7E5DF]">
+            <span className="text-[10px] text-[#78716C] uppercase font-semibold block mb-1">
               Database &amp; Embeddings
             </span>
-            <span className="text-zinc-200 font-mono text-[11px]">
+            <span className="text-[#1C1917] font-mono text-[11px]">
               {healthData?.database ? `SQLite (${healthData.database})` : "SQLite"} • FastEmbed
             </span>
           </div>
 
-          <div className="p-3 rounded-lg bg-surface-subtle border border-surface-border">
-            <span className="text-[10px] text-zinc-400 uppercase font-semibold block mb-1">
+          <div className="p-3 rounded-lg bg-[#F9F8F5] border border-[#E7E5DF]">
+            <span className="text-[10px] text-[#78716C] uppercase font-semibold block mb-1">
               Active API Endpoint
             </span>
-            <span className="text-zinc-200 font-mono text-[11px] truncate block" title={API_BASE}>
+            <span className="text-[#1C1917] font-mono text-[11px] truncate block" title={API_BASE}>
               {API_BASE}
             </span>
           </div>
 
-          <div className="p-3 rounded-lg bg-surface-subtle border border-surface-border">
-            <span className="text-[10px] text-zinc-400 uppercase font-semibold block mb-1">
+          <div className="p-3 rounded-lg bg-[#F9F8F5] border border-[#E7E5DF]">
+            <span className="text-[10px] text-[#78716C] uppercase font-semibold block mb-1">
               Ingestion &amp; OCR
             </span>
-            <span className="text-zinc-200 font-mono text-[11px]">
+            <span className="text-[#1C1917] font-mono text-[11px]">
               PyMuPDF + PaddleOCR
             </span>
           </div>
@@ -79,8 +79,8 @@ export default function SettingsPage() {
 
         {/* Compact LLM Provider Selector */}
         <div className="space-y-2.5 pt-1">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-300">
-            <Cpu className="w-3.5 h-3.5 text-emerald-400" />
+          <div className="flex items-center gap-1.5 text-xs font-medium text-[#1C1917]">
+            <Cpu className="w-3.5 h-3.5 text-[#14532D]" />
             <span>Active LLM Provider</span>
           </div>
 
@@ -95,15 +95,15 @@ export default function SettingsPage() {
                 onClick={() => setProvider(item.id)}
                 className={`p-3 rounded-lg border cursor-pointer transition-all ${
                   provider === item.id
-                    ? "border-emerald-500 bg-emerald-500/10 text-white shadow-sm"
-                    : "border-surface-border bg-surface-subtle text-zinc-400 hover:border-zinc-700"
+                    ? "border-[#14532D] bg-[#F0FDF4] text-[#1C1917] shadow-sm"
+                    : "border-[#E7E5DF] bg-[#F9F8F5] text-[#57534E] hover:border-[#D6D3CB]"
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="font-semibold text-zinc-200">{item.name}</span>
-                  <span className="text-[10px] text-emerald-400 font-mono">{item.tag}</span>
+                  <span className="font-semibold text-[#1C1917]">{item.name}</span>
+                  <span className="text-[10px] text-[#14532D] font-mono font-medium">{item.tag}</span>
                 </div>
-                <p className="text-[11px] text-zinc-500">{item.desc}</p>
+                <p className="text-[11px] text-[#78716C]">{item.desc}</p>
               </div>
             ))}
           </div>

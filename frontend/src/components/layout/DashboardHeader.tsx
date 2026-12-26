@@ -18,12 +18,12 @@ export function DashboardHeader({
   subtitle,
 }: DashboardHeaderProps) {
   return (
-    <header className="h-16 border-b border-surface-border bg-surface/50 backdrop-blur-sm px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+    <header className="h-16 border-b border-[#E7E5DF] bg-[#F9F8F5]/90 backdrop-blur-sm px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
       <div className="flex items-center gap-3">
         {onMenuToggle && (
           <button
             onClick={onMenuToggle}
-            className="md:hidden p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-surface-subtle"
+            className="md:hidden p-2 text-[#57534E] hover:text-[#1C1917] rounded-lg hover:bg-[#F4F2EC]"
             aria-label="Toggle navigation"
           >
             <Menu className="w-5 h-5" />
@@ -33,11 +33,11 @@ export function DashboardHeader({
         <div>
           {title ? (
             <div className="flex flex-col">
-              <h1 className="text-sm font-semibold text-zinc-100 leading-tight">
+              <h1 className="text-sm font-semibold text-[#1C1917] leading-tight">
                 {title}
               </h1>
               {subtitle && (
-                <span className="text-[11px] text-zinc-400">{subtitle}</span>
+                <span className="text-[11px] text-[#57534E]">{subtitle}</span>
               )}
             </div>
           ) : (
@@ -46,12 +46,12 @@ export function DashboardHeader({
                 type="button"
                 onClick={() => openCommandPalette()}
                 data-testid="header-command-palette-trigger"
-                className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface-subtle hover:bg-zinc-800 border border-surface-border text-xs text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer group"
+                className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white hover:bg-[#F4F2EC] border border-[#E7E5DF] text-xs text-[#57534E] hover:text-[#1C1917] shadow-sm transition-colors cursor-pointer group"
                 aria-label="Open command and search palette"
               >
-                <Search className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-400 transition-colors" />
+                <Search className="w-3.5 h-3.5 text-[#78716C] group-hover:text-[#14532D] transition-colors" />
                 <span>Search transactions, documents, or clauses...</span>
-                <kbd className="text-[10px] bg-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded border border-zinc-700 font-mono group-hover:border-emerald-500/40 group-hover:text-emerald-300">
+                <kbd className="text-[10px] bg-[#F4F2EC] text-[#57534E] px-1.5 py-0.5 rounded border border-[#E7E5DF] font-mono group-hover:border-[#BBF7D0] group-hover:text-[#14532D]">
                   ⌘K
                 </kbd>
               </button>
@@ -65,7 +65,7 @@ export function DashboardHeader({
         <button
           type="button"
           onClick={() => openCommandPalette()}
-          className="sm:hidden p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-surface-subtle transition-colors"
+          className="sm:hidden p-2 text-[#57534E] hover:text-[#1C1917] rounded-lg hover:bg-[#F4F2EC] transition-colors"
           aria-label="Quick search and commands"
           title="Command Palette (⌘K)"
         >

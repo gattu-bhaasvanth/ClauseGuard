@@ -1,11 +1,9 @@
 "use client";
 
 import React from "react";
-import { Filter, ArrowRight, ShieldAlert, Sparkles } from "lucide-react";
 import { ClauseItem } from "@/types/transaction";
 import { SeverityBadge } from "@/components/shared/SeverityBadge";
 import { ModelConfidenceBadge } from "@/components/intelligence/ModelConfidenceBadge";
-import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
 interface ClauseListProps {
@@ -27,14 +25,14 @@ export function ClauseList({
     <div className={cn("flex flex-col h-full space-y-3", className)}>
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-zinc-100">
-            Detected Clauses & Findings
+          <h3 className="text-sm font-semibold text-[#1C1917]">
+            Detected Clauses &amp; Findings
           </h3>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-[#57534E]">
             Select a clause to inspect exact evidence in the document viewer
           </p>
         </div>
-        <span className="text-[10px] text-zinc-500 font-mono px-2 py-0.5 rounded bg-surface-subtle border border-surface-border">
+        <span className="text-[10px] text-[#57534E] font-mono px-2 py-0.5 rounded bg-[#F4F2EC] border border-[#E7E5DF]">
           {clauses.length} items
         </span>
       </div>
@@ -51,12 +49,12 @@ export function ClauseList({
               className={cn(
                 "p-3.5 rounded-lg border text-xs cursor-pointer transition-all duration-150 flex flex-col justify-between gap-2",
                 isSelected
-                  ? "bg-zinc-800/90 border-emerald-500 shadow-md ring-1 ring-emerald-500/30"
-                  : "bg-surface-subtle/80 border-surface-border hover:bg-surface-subtle hover:border-zinc-700"
+                  ? "bg-[#F0FDF4]/80 border-[#14532D] shadow-paper ring-1 ring-[#14532D]/20"
+                  : "bg-[#F9F8F5] border-[#E7E5DF] hover:bg-white hover:border-[#D6D3CB]"
               )}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-zinc-200 font-mono">
+                <span className="font-semibold text-[#1C1917] font-mono">
                   {clause.clauseNumber}
                 </span>
                 <SeverityBadge
@@ -77,15 +75,15 @@ export function ClauseList({
               </div>
 
               <div>
-                <h4 className="font-medium text-zinc-100 mb-0.5">
+                <h4 className="font-medium text-[#1C1917] mb-0.5">
                   {clause.title}
                 </h4>
-                <p className="text-[11px] text-zinc-400 line-clamp-2 leading-relaxed">
+                <p className="text-[11px] text-[#57534E] line-clamp-2 leading-relaxed">
                   {clause.analysisSummary}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between text-[10px] text-zinc-500 pt-1 border-t border-surface-border/40 gap-2">
+              <div className="flex items-center justify-between text-[10px] text-[#78716C] pt-1 border-t border-[#E7E5DF] gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span className="truncate">{clause.category}</span>
                   {clause.confidence !== undefined && (

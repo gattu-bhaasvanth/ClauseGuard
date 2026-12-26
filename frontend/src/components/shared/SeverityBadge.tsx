@@ -34,51 +34,51 @@ export function SeverityBadge({
 }: SeverityBadgeProps) {
   let displayLabel = label;
   let icon = <Info className="w-3.5 h-3.5" />;
-  let colorStyles = "bg-zinc-800 text-zinc-300 border-zinc-700/60";
+  let colorStyles = "bg-[#F4F2EC] text-[#57534E] border-[#E7E5DF]";
 
   switch (type) {
     case "CRITICAL":
       displayLabel = label || "Critical Risk";
-      icon = <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />;
-      colorStyles = "bg-rose-500/10 text-rose-300 border-rose-500/30";
+      icon = <AlertOctagon className="w-3.5 h-3.5 text-[#B91C1C]" />;
+      colorStyles = "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]";
       break;
 
     case "HIGH":
       displayLabel = label || "High Risk";
-      icon = <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />;
-      colorStyles = "bg-rose-500/10 text-rose-300 border-rose-500/30";
+      icon = <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C]" />;
+      colorStyles = "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]";
       break;
 
     case "MEDIUM":
     case "REVIEW_REQUIRED":
       displayLabel = label || (type === "REVIEW_REQUIRED" ? "Review Required" : "Medium Risk");
-      icon = <AlertCircle className="w-3.5 h-3.5 text-amber-400" />;
-      colorStyles = "bg-amber-500/10 text-amber-300 border-amber-500/30";
+      icon = <AlertCircle className="w-3.5 h-3.5 text-[#B45309]" />;
+      colorStyles = "bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]";
       break;
 
     case "LOW":
       displayLabel = label || "Low Risk";
-      icon = <Info className="w-3.5 h-3.5 text-blue-400" />;
-      colorStyles = "bg-blue-500/10 text-blue-300 border-blue-500/30";
+      icon = <Info className="w-3.5 h-3.5 text-[#1D4ED8]" />;
+      colorStyles = "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]";
       break;
 
     case "INCONSISTENCY":
     case "POTENTIAL_INCONSISTENCY":
       displayLabel = label || "Potential Inconsistency";
-      icon = <GitCompare className="w-3.5 h-3.5 text-purple-400" />;
-      colorStyles = "bg-purple-500/10 text-purple-300 border-purple-500/30";
+      icon = <GitCompare className="w-3.5 h-3.5 text-[#6D28D9]" />;
+      colorStyles = "bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]";
       break;
 
     case "VERIFIED":
       displayLabel = label || "Verified / Balanced";
-      icon = <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />;
-      colorStyles = "bg-emerald-500/10 text-emerald-300 border-emerald-500/30";
+      icon = <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D]" />;
+      colorStyles = "bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]";
       break;
 
     case "INFORMATION":
       displayLabel = label || "Information";
-      icon = <FileQuestion className="w-3.5 h-3.5 text-zinc-400" />;
-      colorStyles = "bg-zinc-800 text-zinc-300 border-zinc-700/60";
+      icon = <FileQuestion className="w-3.5 h-3.5 text-[#57534E]" />;
+      colorStyles = "bg-[#F4F2EC] text-[#57534E] border-[#E7E5DF]";
       break;
 
     default:
