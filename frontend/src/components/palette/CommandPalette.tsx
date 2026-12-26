@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import { useCommandPalette } from "@/lib/commandPaletteStore";
+import { usePathname, useRouter } from "next/navigation";
+import { API_BASE } from "@/lib/api";
+import { toggleCommandPalette, useCommandPalette } from "@/lib/commandPaletteStore";
 import { usePlaybook } from "@/lib/playbookStore";
 import { showToast } from "@/lib/toastStore";
 import {
@@ -39,6 +40,7 @@ export function CommandPalette() {
   const { isOpen, close, initialQuery } = useCommandPalette();
   const { setAllRules, rules } = usePlaybook();
   const router = useRouter();
+  const pathname = usePathname();
 
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -59,8 +61,7 @@ export function CommandPalette() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        const { toggle } = require("@/lib/commandPaletteStore");
-        toggle();
+        toggleCommandPalette();
       }
       if (e.key === "Escape" && isOpen) {
         close();
@@ -70,6 +71,18 @@ export function CommandPalette() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, close]);
+
+  const activeTxId = useMemo(() => {
+    const match = pathname?.match(/^\/dashboard\/transactions\/([^/]+)/);
+    if (match && match[1] && match[1] !== "new") {
+      return match[1];
+    }
+    return "skyview-a1204";
+  }, [pathname]);
+
+  const isOnTxDetail = Boolean(
+    pathname && /^\/dashboard\/transactions\/[^/]+$/.test(pathname) && !pathname.endsWith("/new")
+  );
 
   const allItems: PaletteItem[] = useMemo(() => {
     const isStrictActive = rules.every((r) => r.enabled);
@@ -86,7 +99,11 @@ export function CommandPalette() {
         shortcut: "↵",
         onSelect: () => {
           close();
-          window.dispatchEvent(new CustomEvent("open-negotiation-dossier"));
+          if (isOnTxDetail) {
+            window.dispatchEvent(new CustomEvent("open-negotiation-dossier"));
+          } else {
+            router.push(`/dashboard/transactions/${activeTxId}?open=dossier`);
+          }
           showToast({
             title: "Negotiation Dossier Opened",
             message: "Compiling High risks and RERA citations into formal demand...",
@@ -179,7 +196,7 @@ export function CommandPalette() {
         badge: "PDF Export",
         onSelect: () => {
           close();
-          window.open("http://localhost:8000/api/v1/transactions/skyview-a1204/copilot/brief/pdf", "_blank");
+          window.open(`${API_BASE}/transactions/${activeTxId}/copilot/brief/pdf`, "_blank");
           showToast({
             title: "Exporting Executive Brief",
             message: "Generating high-fidelity PDF transaction brief...",
@@ -196,7 +213,11 @@ export function CommandPalette() {
         badge: "Copilot",
         onSelect: () => {
           close();
-          window.dispatchEvent(new CustomEvent("open-copilot-drawer"));
+          if (isOnTxDetail) {
+            window.dispatchEvent(new CustomEvent("open-copilot-drawer"));
+          } else {
+            router.push(`/dashboard/transactions/${activeTxId}?open=copilot`);
+          }
         },
       },
       {
@@ -355,7 +376,7 @@ export function CommandPalette() {
         },
       },
     ];
-  }, [close, router, rules, setAllRules]);
+  }, [activeTxId, close, isOnTxDetail, router, rules, setAllRules]);
 
   // Filter items based on query
   const filteredItems = useMemo(() => {

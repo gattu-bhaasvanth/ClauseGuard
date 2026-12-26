@@ -6,9 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { ModelDiagnosticsHub } from "@/components/intelligence/ModelDiagnosticsHub";
 import { PlaybookRulesChecklist } from "@/components/playbook/PlaybookRulesChecklist";
-import { checkBackendHealth } from "@/lib/api";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+import { API_BASE, checkBackendHealth } from "@/lib/api";
 
 export default function SettingsPage() {
   const [provider, setProvider] = useState("gemini");
@@ -84,7 +82,7 @@ export default function SettingsPage() {
         <div className="flex items-center gap-2 pb-3 border-b border-surface-border">
           <Cpu className="w-4 h-4 text-emerald-400" />
           <h2 className="text-sm font-semibold text-zinc-100">
-            LLM Provider Layer (Phase 2 & 8)
+            LLM Provider
           </h2>
         </div>
 
@@ -122,7 +120,7 @@ export default function SettingsPage() {
         <div className="flex items-center gap-2 pb-3 border-b border-surface-border">
           <Sliders className="w-4 h-4 text-emerald-400" />
           <h2 className="text-sm font-semibold text-zinc-100">
-            Document Ingestion & OCR Fallback (Phase 3)
+            Document Ingestion & OCR
           </h2>
         </div>
 

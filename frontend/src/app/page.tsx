@@ -64,12 +64,6 @@ export default function LandingPage() {
               </Button>
             </Link>
 
-            <a href="#how-it-works">
-              <Button variant="secondary" size="lg" className="w-full sm:w-auto">
-                See How It Works
-              </Button>
-            </a>
-
             <Link href="/dashboard/transactions/skyview-a1204">
               <Button variant="outline" size="lg" className="w-full sm:w-auto text-zinc-300">
                 Explore Demo Bundle
@@ -195,7 +189,7 @@ export default function LandingPage() {
                 Understand Your Documents
               </h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Translate opaque legalese into clear, plain-language insights. Parse dense clauses on handover, defects liability, and building plan approvals with complete clarity.
+                Translate dense legalese into clear, plain-language summaries across handover, defects, and approval clauses.
               </p>
             </Card>
 
@@ -208,7 +202,7 @@ export default function LandingPage() {
                 Detect Potential Risks
               </h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Highlight asymmetrical penalty terms (e.g., Buyer pays 18% p.a. for late payments while developer pays ₹5/sq.ft/month for delayed delivery), aggressive forfeiture clauses, and unilateral alteration waivers.
+                Flag one-sided delay penalties, excessive forfeiture caps, and unilateral alteration clauses automatically.
               </p>
             </Card>
 
@@ -221,7 +215,7 @@ export default function LandingPage() {
                 Find Inconsistencies
               </h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Catch conflicting terms across documents. Detect when carpet areas shrink from marketing flyers to legal deeds, or when promised possession dates quietly slide back in agreement drafts.
+                Catch contradictions when carpet area shrinks or possession dates shift between brochures, letters, and deeds.
               </p>
             </Card>
 
@@ -234,7 +228,7 @@ export default function LandingPage() {
                 Track Critical Obligations
               </h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Maintain a crystal-clear cash-flow timeline. Map payment schedule installments directly against construction milestones, statutory due dates, and grace periods.
+                Map installment schedules directly to construction milestones, due dates, and grace windows.
               </p>
             </Card>
 
@@ -247,7 +241,7 @@ export default function LandingPage() {
                 Get Evidence-Backed Insights (Zero Hallucination)
               </h3>
               <p className="text-xs text-zinc-400 leading-relaxed max-w-2xl">
-                Every single finding is rigorously anchored to its source: <strong>Document &rarr; Page &rarr; Clause &rarr; Exact Raw Excerpt</strong>. Inspect the original clause directly in our synchronized split-pane document viewer with one click.
+                Every finding links directly from <strong>Document &rarr; Page &rarr; Clause &rarr; Excerpt</strong> inside the synchronized split-pane viewer.
               </p>
             </Card>
           </div>

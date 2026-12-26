@@ -112,7 +112,7 @@ export function SemanticExplorationWorkspace({
               Ask ClauseGuard — Grounded Document Intelligence
             </h2>
             <Badge variant="emerald" className="text-[10px] uppercase font-mono tracking-wider">
-              Phase 8 RAG
+              Grounded RAG
             </Badge>
           </div>
           <p className="text-xs text-zinc-400 max-w-2xl leading-relaxed">

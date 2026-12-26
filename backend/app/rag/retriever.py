@@ -131,6 +131,20 @@ class HybridRetriever:
         if not query_terms:
             return [0.0] * len(chunks)
 
+        synonym_map = {
+            "penalty": ["interest", "compensation", "forfeit"],
+            "compensation": ["interest", "penalty"],
+            "possession": ["handover", "completion"],
+            "handover": ["possession", "completion"],
+            "price": ["consideration", "amount", "cost"],
+            "cost": ["consideration", "amount", "price"],
+        }
+        expanded_terms = list(query_terms)
+        for qt in query_terms:
+            for syn in synonym_map.get(qt, []):
+                if syn not in expanded_terms:
+                    expanded_terms.append(syn)
+
         chunk_token_lists = [self._tokenize(c.chunk_text) for c in chunks]
         doc_count = len(chunks)
 
@@ -158,7 +172,7 @@ class HybridRetriever:
             # Boost if query matches clause number or clause title directly
             clause_num = (chunk.clause_number or "").lower().strip()
             query_lower = query.lower()
-            query_terms_set = set(query_terms)
+            query_terms_set = set(expanded_terms)
 
             if clause_num and (clause_num in query_lower):
                 score += 5.0
@@ -166,14 +180,15 @@ class HybridRetriever:
             if title_terms.intersection(query_terms_set):
                 score += 2.0
 
-            for q_term in query_terms:
+            for q_term in expanded_terms:
                 tf = term_freqs.get(q_term, 0)
                 if tf > 0:
+                    weight = 1.0 if q_term in query_terms else 0.6
                     doc_freq = df.get(q_term, 1)
                     # Standard BM25 IDF
                     idf = math.log((doc_count - doc_freq + 0.5) / (doc_freq + 0.5) + 1.0)
                     tf_norm = (tf * 2.2) / (tf + 1.2 * (1.0 - 0.75 + 0.75 * (chunk_len / 100.0)))
-                    score += idf * tf_norm
+                    score += weight * idf * tf_norm
 
             scores.append(float(score))
 
@@ -195,4 +210,23 @@ class HybridRetriever:
             "your", "my", "we", "our", "it", "its", "do", "does", "did", "have",
             "has", "had", "this", "that", "these", "those"
         }
-        return [t for t in tokens if t not in stopwords and len(t) > 1]
+        stem_map = {
+            "delayed": "delay",
+            "delays": "delay",
+            "penalties": "penalty",
+            "installments": "installment",
+            "payments": "payment",
+            "forfeited": "forfeit",
+            "forfeiture": "forfeit",
+            "charges": "charge",
+            "dates": "date",
+            "risks": "risk",
+            "alterations": "alteration",
+            "modifications": "modification",
+        }
+        normalized = []
+        for t in tokens:
+            if t in stopwords or len(t) <= 1:
+                continue
+            normalized.append(stem_map.get(t, t))
+        return normalized

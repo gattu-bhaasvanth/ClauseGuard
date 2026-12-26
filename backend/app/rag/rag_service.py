@@ -484,18 +484,24 @@ class TransactionRAGService:
         # Check if any substantive topic word or domain synonym is in the retrieved top chunks
         combined_text = " ".join([r.chunk.chunk_text.lower() for r in ranked[:3]])
         has_substantive_overlap = (
-            any(re.search(r"\b" + re.escape(tw) + r"\b", combined_text) for tw in expanded_topic_words)
+            any(
+                re.search(
+                    r"\b" + re.escape(tw) + (r"\w*\b" if len(tw) >= 5 else r"\b"),
+                    combined_text,
+                )
+                for tw in expanded_topic_words
+            )
             if expanded_topic_words
             else False
         )
 
         if has_substantive_overlap:
             # Substantive topic word present + solid semantic or strong lexical corroboration
-            if top.dense_score >= 0.33 and top.lexical_score >= 0.8:
+            if top.dense_score >= 0.33 and top.lexical_score >= 0.6:
                 return True
             if top.dense_score >= 0.42:
                 return True
-            if top.lexical_score >= 1.0 and (top.dense_score >= 0.20 or top.combined_confidence >= 0.40):
+            if top.lexical_score >= 0.8 and (top.dense_score >= 0.20 or top.combined_confidence >= 0.38):
                 return True
 
         # 3. Direct clause reference match (e.g., "Clause 8.2" or "Clause 3")

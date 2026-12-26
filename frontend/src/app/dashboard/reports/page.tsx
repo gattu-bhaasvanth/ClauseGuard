@@ -1,125 +1,117 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { FileSpreadsheet, Download, ExternalLink, Shield, Loader2, Sparkles, CheckCircle2 } from "lucide-react";
+import {
+  FileSpreadsheet,
+  Download,
+  Loader2,
+  Search,
+  X,
+  FileText,
+  ArrowUpRight,
+} from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { LegalDisclaimerNotice } from "@/components/shared/LegalDisclaimerNotice";
-import { fetchTransactions } from "@/lib/api";
+import { API_BASE, fetchTransactions } from "@/lib/api";
 import { Transaction } from "@/types/transaction";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
-
-interface AuditReportItem {
-  id: string;
+interface TransactionReportGroup {
   transactionId: string;
-  title: string;
   projectName: string;
-  date: string;
-  findingsCount: string;
-  pages: string;
-  type: "AUDIT" | "BRIEF";
+  unit: string;
+  healthScore: number;
+  findingsSummary: string;
+  documentsSummary: string;
 }
 
+const INITIAL_LIMIT = 5;
+
 export default function ReportsPage() {
-  const [reports, setReports] = useState<AuditReportItem[]>([]);
+  const [groups, setGroups] = useState<TransactionReportGroup[]>([]);
   const [loading, setLoading] = useState(true);
-  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [showAll, setShowAll] = useState(false);
+  const [downloadingKey, setDownloadingKey] = useState<string | null>(null);
 
   useEffect(() => {
     fetchTransactions()
       .then((txs: Transaction[]) => {
         if (Array.isArray(txs) && txs.length > 0) {
-          const generatedReports: AuditReportItem[] = [];
-          txs.forEach((tx) => {
+          const mapped: TransactionReportGroup[] = txs.map((tx) => {
             const proj = tx.property?.project || tx.title || "Property";
-            const unt = tx.property?.unit ? ` (${tx.property.unit})` : "";
-            const issueText = `${tx.inconsistenciesCount || tx.inconsistencies?.length || 0} Inconsistencies, ${tx.risksCount || tx.risks?.length || 0} Risk Findings`;
+            const unt = tx.property?.unit || "";
+            const incCount = tx.inconsistenciesCount || tx.inconsistencies?.length || 0;
+            const riskCount = tx.risksCount || tx.risks?.length || 0;
+            const totalIssues = tx.issuesCount || incCount + riskCount;
+            const docCount = tx.documentsCount || tx.documents?.length || 0;
 
-            generatedReports.push({
-              id: `${tx.id}-audit`,
+            return {
               transactionId: tx.id,
-              title: `Comprehensive Transaction Intelligence Report — ${proj}${unt}`,
               projectName: proj,
-              date: `Status: Health Score ${tx.healthScore || 74}/100`,
-              findingsCount: issueText,
-              pages: `${tx.documentsCount || tx.documents?.length || 3} Documents Audited`,
-              type: "AUDIT",
-            });
-
-            generatedReports.push({
-              id: `${tx.id}-brief`,
-              transactionId: tx.id,
-              title: `Executive Forensic Brief & Action Scripts — ${proj}${unt}`,
-              projectName: proj,
-              date: `Generated for Deal Review`,
-              findingsCount: "7-Section Forensic Synthesis",
-              pages: "Vector-Quality PDF",
-              type: "BRIEF",
-            });
+              unit: unt,
+              healthScore: tx.healthScore ?? 74,
+              findingsSummary:
+                incCount || riskCount
+                  ? `${incCount} Inconsistencies • ${riskCount} Risks`
+                  : `${totalIssues} Flagged Findings`,
+              documentsSummary: `${docCount} Document${docCount === 1 ? "" : "s"} Audited`,
+            };
           });
-          setReports(generatedReports);
+          setGroups(mapped);
           return;
         }
 
-        // Graceful fallback to SkyView demo reports
-        setReports([
+        setGroups([
           {
-            id: "skyview-audit",
             transactionId: "skyview-a1204",
-            title: "Comprehensive Transaction Intelligence Report — SkyView Flat A-1204",
             projectName: "SkyView Residency",
-            date: "Status: Health Score 74/100",
-            findingsCount: "2 Inconsistencies, 4 Critical Risks",
-            pages: "3 Documents Audited",
-            type: "AUDIT",
-          },
-          {
-            id: "skyview-brief",
-            transactionId: "skyview-a1204",
-            title: "Executive Forensic Brief & Action Scripts — SkyView Flat A-1204",
-            projectName: "SkyView Residency",
-            date: "Generated for Deal Review",
-            findingsCount: "7-Section Forensic Synthesis",
-            pages: "Vector-Quality PDF",
-            type: "BRIEF",
+            unit: "Flat A-1204",
+            healthScore: 74,
+            findingsSummary: "2 Inconsistencies • 4 Risks",
+            documentsSummary: "3 Documents Audited",
           },
         ]);
       })
       .catch(() => {
-        setReports([
+        setGroups([
           {
-            id: "skyview-audit",
             transactionId: "skyview-a1204",
-            title: "Comprehensive Transaction Intelligence Report — SkyView Flat A-1204",
             projectName: "SkyView Residency",
-            date: "Status: Health Score 74/100",
-            findingsCount: "2 Inconsistencies, 4 Critical Risks",
-            pages: "3 Documents Audited",
-            type: "AUDIT",
-          },
-          {
-            id: "skyview-brief",
-            transactionId: "skyview-a1204",
-            title: "Executive Forensic Brief & Action Scripts — SkyView Flat A-1204",
-            projectName: "SkyView Residency",
-            date: "Generated for Deal Review",
-            findingsCount: "7-Section Forensic Synthesis",
-            pages: "Vector-Quality PDF",
-            type: "BRIEF",
+            unit: "Flat A-1204",
+            healthScore: 74,
+            findingsSummary: "2 Inconsistencies • 4 Risks",
+            documentsSummary: "3 Documents Audited",
           },
         ]);
       })
       .finally(() => setLoading(false));
   }, []);
 
-  const handleDownload = async (report: AuditReportItem) => {
-    setDownloadingId(report.id);
+  const filteredGroups = useMemo(() => {
+    if (!searchTerm.trim()) return groups;
+    const q = searchTerm.trim().toLowerCase();
+    return groups.filter(
+      (g) =>
+        g.projectName.toLowerCase().includes(q) ||
+        g.unit.toLowerCase().includes(q) ||
+        g.transactionId.toLowerCase().includes(q)
+    );
+  }, [groups, searchTerm]);
+
+  const visibleGroups = useMemo(() => {
+    if (searchTerm.trim() || showAll) return filteredGroups;
+    return filteredGroups.slice(0, INITIAL_LIMIT);
+  }, [filteredGroups, searchTerm, showAll]);
+
+  const handleDownload = async (transactionId: string, type: "AUDIT" | "BRIEF") => {
+    const key = `${transactionId}-${type}`;
+    setDownloadingKey(key);
     const endpoint =
-      report.type === "BRIEF"
-        ? `${API_BASE}/transactions/${report.transactionId}/copilot/brief/pdf`
-        : `${API_BASE}/transactions/${report.transactionId}/report/pdf`;
+      type === "BRIEF"
+        ? `${API_BASE}/transactions/${transactionId}/copilot/brief/pdf`
+        : `${API_BASE}/transactions/${transactionId}/report/pdf`;
 
     try {
       const res = await fetch(endpoint);
@@ -128,16 +120,15 @@ export default function ReportsPage() {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `ClauseGuard_${report.type}_${report.transactionId}.pdf`;
+      a.download = `ClauseGuard_${type}_${transactionId}.pdf`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-    } catch (err) {
-      // In offline demo fallback, open printable preview or notify
+    } catch {
       window.open(endpoint, "_blank");
     } finally {
-      setDownloadingId(null);
+      setDownloadingKey(null);
     }
   };
 
@@ -151,12 +142,12 @@ export default function ReportsPage() {
             </h1>
             {!loading && (
               <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                {reports.length} reports available
+                {groups.length} {groups.length === 1 ? "bundle" : "bundles"}
               </span>
             )}
           </div>
           <p className="text-xs text-zinc-400 mt-1">
-            Exportable evidence-backed summaries for legal advisors and property buyers
+            Exportable audit reports and executive briefs grouped by transaction
           </p>
         </div>
 
@@ -167,54 +158,129 @@ export default function ReportsPage() {
         </Link>
       </div>
 
+      {/* Search / Filter Bar */}
+      <div className="relative">
+        <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <input
+          type="text"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          placeholder="Filter reports by project name, unit, or transaction ID..."
+          className="w-full pl-9 pr-9 py-2 rounded-lg bg-surface border border-surface-border text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+        />
+        {searchTerm && (
+          <button
+            type="button"
+            onClick={() => setSearchTerm("")}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition-colors"
+            aria-label="Clear search"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+
       {loading ? (
         <div className="py-20 text-center space-y-2 rounded-xl bg-surface border border-surface-border">
           <Loader2 className="w-6 h-6 text-emerald-400 animate-spin mx-auto" />
           <p className="text-xs text-zinc-400">Loading audit report registry from backend...</p>
         </div>
+      ) : visibleGroups.length === 0 ? (
+        <div className="py-16 text-center space-y-2 rounded-xl bg-surface border border-surface-border">
+          <p className="text-xs text-zinc-300 font-medium">
+            No reports found matching &ldquo;{searchTerm}&rdquo;
+          </p>
+          <p className="text-[11px] text-zinc-500">
+            Try clearing the filter or create a new transaction.
+          </p>
+        </div>
       ) : (
-        <div className="space-y-4">
-          {reports.map((report) => (
-            <Card key={report.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-surface-border/80 transition-all">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-lg bg-surface-subtle border border-surface-border flex items-center justify-center text-emerald-400 flex-shrink-0">
-                  <FileSpreadsheet className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-zinc-100">{report.title}</h3>
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-400 mt-1">
-                    <span className="text-emerald-400 font-medium">{report.date}</span>
-                    <span>•</span>
-                    <span>{report.findingsCount}</span>
-                    <span>•</span>
-                    <span className="font-mono text-zinc-500">{report.pages}</span>
+        <div className="space-y-3">
+          {visibleGroups.map((group) => {
+            const auditKey = `${group.transactionId}-AUDIT`;
+            const briefKey = `${group.transactionId}-BRIEF`;
+
+            return (
+              <Card
+                key={group.transactionId}
+                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:border-zinc-700 transition-all"
+              >
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <div className="w-10 h-10 rounded-lg bg-surface-subtle border border-surface-border flex items-center justify-center text-emerald-400 flex-shrink-0">
+                    <FileSpreadsheet className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-sm font-semibold text-zinc-100 truncate">
+                        {group.projectName}
+                        {group.unit ? ` — ${group.unit}` : ""}
+                      </h3>
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        Health {group.healthScore}/100
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-400 mt-1">
+                      <span>{group.findingsSummary}</span>
+                      <span>•</span>
+                      <span className="font-mono text-zinc-500">{group.documentsSummary}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <Link href={`/dashboard/transactions/${report.transactionId}`}>
-                  <Button variant="secondary" size="sm" className="text-xs">
-                    <span>View Online</span>
+                <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+                  <Link href={`/dashboard/transactions/${group.transactionId}`}>
+                    <Button variant="secondary" size="sm" className="text-xs gap-1">
+                      <span>View Online</span>
+                      <ArrowUpRight className="w-3 h-3 text-zinc-400" />
+                    </Button>
+                  </Link>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleDownload(group.transactionId, "AUDIT")}
+                    disabled={downloadingKey === auditKey}
+                    className="text-xs gap-1.5"
+                  >
+                    {downloadingKey === auditKey ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Download className="w-3.5 h-3.5" />
+                    )}
+                    <span>Audit PDF</span>
                   </Button>
-                </Link>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleDownload(report)}
-                  disabled={downloadingId === report.id}
-                  className="text-xs gap-1.5"
-                >
-                  {downloadingId === report.id ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Download className="w-3.5 h-3.5" />
-                  )}
-                  <span>PDF Export</span>
-                </Button>
-              </div>
-            </Card>
-          ))}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleDownload(group.transactionId, "BRIEF")}
+                    disabled={downloadingKey === briefKey}
+                    className="text-xs gap-1.5"
+                  >
+                    {downloadingKey === briefKey ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <FileText className="w-3.5 h-3.5 text-emerald-400" />
+                    )}
+                    <span>Brief PDF</span>
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
+
+          {!searchTerm.trim() && filteredGroups.length > INITIAL_LIMIT && (
+            <div className="pt-1 flex justify-center">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowAll((prev) => !prev)}
+                className="text-xs text-zinc-400 hover:text-zinc-200"
+              >
+                {showAll
+                  ? `Show fewer transactions`
+                  : `Show all ${filteredGroups.length} transactions`}
+              </Button>
+            </div>
+          )}
         </div>
       )}
 

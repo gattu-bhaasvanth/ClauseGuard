@@ -41,14 +41,27 @@ export const TransactionCommandCenter: React.FC<TransactionCommandCenterProps> =
     return () => window.removeEventListener("open-negotiation-dossier", handleOpenDossier);
   }, []);
 
+  const getVectorFindingId = (vectorIds: string[]): string | null => {
+    for (const vid of vectorIds) {
+      const vec = data.riskVectors?.find((v) => v.id === vid);
+      if (vec && vec.findingIds && vec.findingIds.length > 0) {
+        return vec.findingIds[0];
+      }
+    }
+    const anyWithFinding = data.riskVectors?.find((v) => v.findingIds && v.findingIds.length > 0);
+    return anyWithFinding?.findingIds?.[0] || null;
+  };
+
   const handleSelectAction = (action: PriorityActionItem) => {
-    // If the action references penalty or area, open corresponding finding
-    if (action.id === "act-01" || action.id === "act-02") {
-      onSelectRiskFinding("risk-01");
-    } else if (action.id === "act-03") {
-      onSelectRiskFinding("inc-02");
-    } else if (action.id === "act-04") {
-      onSelectRiskFinding("inc-01");
+    const id = getVectorFindingId(
+      action.id === "act-01" || action.id === "act-02"
+        ? ["contractual_asymmetry", "financial_exposure"]
+        : action.id === "act-03"
+        ? ["timeline_delivery"]
+        : ["dimensional_variance"]
+    );
+    if (id) {
+      onSelectRiskFinding(id);
     } else {
       onOpenCopilot();
     }
@@ -57,10 +70,11 @@ export const TransactionCommandCenter: React.FC<TransactionCommandCenterProps> =
   const handleSelectVector = (vectorId: string) => {
     if (vectorId === "timeline_delivery") {
       onOpenTimeline();
-    } else if (vectorId === "contractual_asymmetry" || vectorId === "financial_exposure") {
-      onSelectRiskFinding("risk-01");
-    } else if (vectorId === "dimensional_variance") {
-      onSelectRiskFinding("inc-01");
+      return;
+    }
+    const id = getVectorFindingId([vectorId]);
+    if (id) {
+      onSelectRiskFinding(id);
     } else {
       onOpenCopilot();
     }
@@ -74,7 +88,7 @@ export const TransactionCommandCenter: React.FC<TransactionCommandCenterProps> =
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="text-xs font-mono font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Phase 10: Transaction Intelligence Active
+                Transaction Intelligence Active
               </span>
               <span className="text-xs font-mono text-zinc-400">
                 Bundle ID: {data.bundleId}
@@ -158,11 +172,15 @@ export const TransactionCommandCenter: React.FC<TransactionCommandCenterProps> =
       {/* Financial Exposure Card with Live Delay Simulator */}
       <FinancialExposureCard
         financial={data.financialExposure}
-        onExploreExposure={() => onSelectRiskFinding("risk-01")}
+        onExploreExposure={() => {
+          const id = getVectorFindingId(["financial_exposure", "contractual_asymmetry"]);
+          if (id) onSelectRiskFinding(id);
+          else onOpenCopilot();
+        }}
       />
 
       {/* Statutory RERA Buyer Protection Playbook (Phase 3) */}
-      <PlaybookRulesChecklist baseScore={74} />
+      <PlaybookRulesChecklist baseScore={data.healthScore || 74} />
 
       {/* Automated Negotiation Dossier (Phase 4) */}
       <div id="negotiation-dossier-section" className="space-y-3">

@@ -39,11 +39,11 @@ export function ModelDiagnosticsHub() {
             <div className="flex items-center gap-2 mb-1">
               <Cpu className="w-4 h-4 text-emerald-400" />
               <h2 className="text-base font-semibold text-white">
-                Clause Intelligence Engine Telemetry (Phase 9)
+                Clause Intelligence Telemetry
               </h2>
             </div>
             <p className="text-xs text-zinc-400">
-              Multi-model benchmarked against Phase 4 heuristic baseline on un-contaminated holdout test split.
+              Multi-model benchmarked against heuristic baseline on un-contaminated holdout test split.
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20 font-mono">

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
-import { Plus, Search, Filter, Layers, ArrowUpRight, Loader2, RotateCw, X } from "lucide-react";
+import { Search, Loader2, RotateCw, X } from "lucide-react";
 import { Transaction } from "@/types/transaction";
 import { fetchTransactions } from "@/lib/api";
 import { RecentTransactionsTable } from "@/components/dashboard/RecentTransactionsTable";
@@ -91,12 +91,6 @@ export default function TransactionsListPage() {
             <RotateCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
             <span className="hidden sm:inline">Refresh</span>
           </Button>
-          <Link href="/dashboard/transactions/new">
-            <Button variant="emerald" size="sm" className="gap-1.5 text-xs h-8">
-              <Plus className="w-3.5 h-3.5" />
-              <span>Start New Transaction</span>
-            </Button>
-          </Link>
         </div>
       </div>
 

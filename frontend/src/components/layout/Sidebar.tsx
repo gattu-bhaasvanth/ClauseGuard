@@ -230,21 +230,11 @@ export function Sidebar({ className, onClose }: SidebarProps) {
         </nav>
       </div>
 
-      {/* Bottom Legal Status & User info */}
-      <div className="p-3 border-t border-surface-border space-y-3">
-        <div className="px-3 py-2 rounded-lg bg-surface-subtle/60 border border-surface-border/60 text-[11px] text-zinc-400">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-zinc-300 font-semibold">Transaction Intel</span>
-            <span className="text-emerald-400 text-[10px] font-mono">Active</span>
-          </div>
-          <p className="text-[10px] text-zinc-500 leading-tight">
-            Next.js App Router with multi-document intelligence.
-          </p>
-        </div>
-
+      {/* Bottom Exit Link */}
+      <div className="p-3 border-t border-surface-border">
         <Link
           href="/"
-          className="flex items-center justify-between px-3 py-1.5 text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors"
+          className="flex items-center justify-between px-3 py-1.5 text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors rounded-lg hover:bg-surface-subtle"
         >
           <span>Exit to Landing Page</span>
           <ExternalLink className="w-3 h-3 text-zinc-400" />

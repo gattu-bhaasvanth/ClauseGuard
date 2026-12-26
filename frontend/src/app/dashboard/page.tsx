@@ -7,10 +7,7 @@ import {
   FileText,
   AlertTriangle,
   CalendarCheck,
-  Plus,
   ArrowRight,
-  ShieldCheck,
-  Split,
   Eye,
 } from "lucide-react";
 import { MetricCard } from "@/components/dashboard/MetricCard";
@@ -64,12 +61,6 @@ export default function DashboardOverviewPage() {
               <span>Demo: SkyView A-1204</span>
             </Button>
           </Link>
-          <Link href="/dashboard/transactions/new">
-            <Button variant="emerald" size="sm" className="gap-1.5 text-xs">
-              <Plus className="w-3.5 h-3.5" />
-              <span>Start New Transaction</span>
-            </Button>
-          </Link>
         </div>
       </div>
 
@@ -78,7 +69,7 @@ export default function DashboardOverviewPage() {
         <MetricCard
           title="Active Transactions"
           value={activeCount}
-          subtitle="3 under active contract review"
+          subtitle={`${activeCount} under active contract review`}
           icon={Layers}
           badgeText="Active"
           badgeType="emerald"
@@ -179,7 +170,7 @@ export default function DashboardOverviewPage() {
       </div>
 
       {/* Recent Transactions Table */}
-      <RecentTransactionsTable transactions={transactions} />
+      <RecentTransactionsTable transactions={transactions} maxRows={5} />
     </div>
   );
 }

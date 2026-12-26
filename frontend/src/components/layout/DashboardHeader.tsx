@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Search, Plus, Bell, Menu, Shield, BellOff, X, Command } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { checkBackendHealth } from "@/lib/api";
+import { API_BASE, checkBackendHealth } from "@/lib/api";
 import { openCommandPalette } from "@/lib/commandPaletteStore";
 
 export interface HeaderAlert {
@@ -134,12 +134,6 @@ export function DashboardHeader({
           </Button>
         </Link>
 
-        {/* Informational shield */}
-        <div className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded bg-surface-subtle border border-surface-border text-[11px] text-zinc-400">
-          <Shield className="w-3 h-3 text-emerald-400" />
-          <span>Informational System</span>
-        </div>
-
         {/* Backend Connection Indicator */}
         {isLiveConnected !== null && (
           <div
@@ -150,7 +144,7 @@ export function DashboardHeader({
             }`}
             title={
               isLiveConnected
-                ? "Connected to FastAPI Backend (http://localhost:8000/api/v1)"
+                ? `Connected to FastAPI Backend (${API_BASE})`
                 : "FastAPI Backend offline — operating in graceful mock demo mode"
             }
           >

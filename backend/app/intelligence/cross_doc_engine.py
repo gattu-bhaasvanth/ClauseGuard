@@ -4,6 +4,7 @@ from sqlalchemy import select, delete
 
 from app.models.transaction import TransactionBundle
 from app.models.document import Document
+from app.models.clause import Clause
 from app.models.attribute import ExtractedAttribute
 from app.models.finding import Finding
 from app.intelligence.evaluators import (
@@ -71,13 +72,70 @@ class CrossDocumentIntelligenceEngine:
             )
             detected_inconsistencies.extend(findings)
 
-        # 5. Clean old INCONSISTENCY findings for this bundle to prevent duplication
+        # 5. Clean old INCONSISTENCY findings & auto-generated RISK findings to prevent duplication
         await session.execute(
             delete(Finding)
             .filter_by(bundle_id=bundle_id, finding_type="INCONSISTENCY")
         )
+        await session.execute(
+            delete(Finding)
+            .where(
+                Finding.bundle_id == bundle_id,
+                Finding.finding_type == "RISK",
+                Finding.id.like("risk-cls-%"),
+            )
+        )
 
-        # 6. Add new detected inconsistencies to session
+        # 6. Synthesize clause-level RISK findings from uploaded clauses if no seeded risks exist
+        existing_risk_res = await session.execute(
+            select(Finding).filter_by(bundle_id=bundle_id, finding_type="RISK")
+        )
+        existing_risks = existing_risk_res.scalars().all()
+        if not existing_risks:
+            res_clauses = await session.execute(
+                select(Clause).filter_by(bundle_id=bundle_id, status="RISK")
+            )
+            risk_clauses = res_clauses.scalars().all()
+            doc_map = {d.id: d for d in documents}
+            for idx, cl in enumerate(risk_clauses, start=1):
+                cat_upper = (cl.category or "").upper()
+                if "PAYMENT" in cat_upper or "POSSESSION" in cat_upper or "PENALTY" in cat_upper:
+                    finding_cat = "PENALTY"
+                elif "FORFEITURE" in cat_upper or "CANCELLATION" in cat_upper:
+                    finding_cat = "FORFEITURE"
+                elif "ALTERATION" in cat_upper or "SPECIFICATION" in cat_upper:
+                    finding_cat = "SPECIFICATION"
+                elif "AREA" in cat_upper:
+                    finding_cat = "AREA"
+                elif "DISPUTE" in cat_upper or "JURISDICTION" in cat_upper:
+                    finding_cat = "DISPUTE"
+                else:
+                    finding_cat = "COMPLIANCE"
+
+                doc = doc_map.get(cl.document_id)
+                session.add(
+                    Finding(
+                        id=f"risk-cls-{cl.id[-6:]}-{idx}",
+                        bundle_id=bundle_id,
+                        finding_type="RISK",
+                        category=finding_cat,
+                        severity=cl.severity or "HIGH",
+                        title=cl.title or f"{cl.clause_number} Risk",
+                        impact=cl.risk_details or cl.analysis_summary or "Asymmetric contractual risk identified.",
+                        description=cl.analysis_summary or cl.preview_text,
+                        recommendation_note=cl.risk_details or "Review against statutory RERA guidelines before execution.",
+                        primary_evidence={
+                            "documentId": cl.document_id,
+                            "documentName": doc.file_name if doc else "Uploaded Agreement",
+                            "documentType": doc.document_type if doc else "DOCUMENT",
+                            "pageNumber": cl.page_number or 1,
+                            "clauseNumber": cl.clause_number,
+                            "excerpt": cl.full_excerpt or cl.preview_text,
+                        },
+                    )
+                )
+
+        # 7. Add new detected inconsistencies to session
         for f in detected_inconsistencies:
             session.add(f)
 

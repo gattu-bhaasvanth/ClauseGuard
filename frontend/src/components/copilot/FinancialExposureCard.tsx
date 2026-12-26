@@ -30,7 +30,10 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
   const fin = financial || ({} as any);
 
   // Interactive Simulator State
-  const initialBaseConsideration = fin.baseConsideration || 14250000;
+  const initialBaseConsideration =
+    typeof fin.baseConsideration === "number" && fin.baseConsideration > 0
+      ? fin.baseConsideration
+      : 14250000;
   const [delayMonths, setDelayMonths] = useState<number>(12);
   const [consideration, setConsideration] = useState<number>(initialBaseConsideration);
   const [isSimulatorExpanded, setIsSimulatorExpanded] = useState<boolean>(true);
@@ -54,8 +57,8 @@ export const FinancialExposureCard: React.FC<FinancialExposureCardProps> = ({
   const earnestForfeitRERAStatutoryCap = Math.round(consideration * 0.1); // 10% cap
   const excessEarnestRisk = earnestForfeitContract - earnestForfeitRERAStatutoryCap;
 
-  // Area Shortfall impact (preserve dynamic backend value if present)
-  const areaDeficitCost = fin.areaDiscrepancyCostImpact || 722820;
+  // Area Shortfall impact (preserve dynamic backend value if present, including explicit 0)
+  const areaDeficitCost = fin.areaDiscrepancyCostImpact ?? 0;
 
   // Total Capital at Risk (Live Simulated)
   const liveTotalAtRisk = asymmetryGap + excessEarnestRisk + areaDeficitCost;

@@ -8,11 +8,17 @@ import { formatCurrency, formatDate } from "@/lib/utils";
 
 interface RecentTransactionsTableProps {
   transactions: Transaction[];
+  maxRows?: number;
 }
 
 export function RecentTransactionsTable({
   transactions,
+  maxRows,
 }: RecentTransactionsTableProps) {
+  const visibleTransactions =
+    typeof maxRows === "number" && maxRows > 0
+      ? transactions.slice(0, maxRows)
+      : transactions;
   return (
     <Card className="overflow-hidden">
       <div className="p-5 border-b border-surface-border flex items-center justify-between">
@@ -56,7 +62,7 @@ export function RecentTransactionsTable({
                 </td>
               </tr>
             ) : (
-              transactions.map((tx) => (
+              visibleTransactions.map((tx) => (
               <tr
                 key={tx.id}
                 className="hover:bg-surface-hover/60 transition-colors group"

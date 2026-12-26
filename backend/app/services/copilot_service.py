@@ -43,7 +43,7 @@ class TransactionCopilotService:
         q = query.lower()
         if any(k in q for k in ["summar", "overview", "executive brief", "tell me about this property"]):
             return "SUMMARY"
-        elif any(k in q for k in ["biggest risk", "top risk", "red flag", "major concern", "dangerous clause"]):
+        elif any(k in q for k in ["biggest risk", "top risk", "key risk", "red flag", "major concern", "dangerous clause", "what are the risks", "list risks", "show risks"]):
             return "TOP_RISKS"
         elif any(k in q for k in ["obligation", "duty", "duties", "before possession", "prior to handover", "payment schedule"]):
             return "PRE_POSSESSION_OBLIGATIONS"
@@ -71,20 +71,19 @@ class TransactionCopilotService:
 
         intent = self.detect_intent(raw_query)
 
-        # 1. Handle specialized bundle synthesis intents (scoped to demo bundle)
-        if bundle.id == "skyview-a1204":
-            if intent == "SUMMARY":
-                return await self._synthesize_summary(session, bundle, raw_query)
-            elif intent == "TOP_RISKS":
-                return await self._synthesize_top_risks(session, bundle, raw_query)
-            elif intent == "PRE_POSSESSION_OBLIGATIONS":
-                return await self._synthesize_obligations(session, bundle, raw_query)
-            elif intent == "DELAY_PENALTIES":
-                return await self._synthesize_delay_penalties(session, bundle, raw_query)
-            elif intent == "DATE_CONFLICTS":
-                return await self._synthesize_date_conflicts(session, bundle, raw_query)
-            elif intent == "AMENDMENT_RECOMMENDATIONS":
-                return await self._synthesize_amendments(session, bundle, raw_query)
+        # 1. Handle specialized bundle synthesis intents (dynamic per bundle)
+        if intent == "SUMMARY":
+            return await self._synthesize_summary(session, bundle, raw_query)
+        elif intent == "TOP_RISKS":
+            return await self._synthesize_top_risks(session, bundle, raw_query)
+        elif intent == "PRE_POSSESSION_OBLIGATIONS":
+            return await self._synthesize_obligations(session, bundle, raw_query)
+        elif intent == "DELAY_PENALTIES":
+            return await self._synthesize_delay_penalties(session, bundle, raw_query)
+        elif intent == "DATE_CONFLICTS":
+            return await self._synthesize_date_conflicts(session, bundle, raw_query)
+        elif intent == "AMENDMENT_RECOMMENDATIONS":
+            return await self._synthesize_amendments(session, bundle, raw_query)
 
         # 2. General Grounded RAG query
         rag_res = await self.rag_service.query_transaction(

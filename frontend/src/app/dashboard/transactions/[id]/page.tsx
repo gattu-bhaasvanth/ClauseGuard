@@ -145,10 +145,16 @@ export default function TransactionOverviewPage({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isCopilotOpen, isBriefModalOpen, explainFindingId, isAskModalOpen]);
 
-  // Listen for global custom events to open Dossier or Copilot
+  // Listen for global custom events or ?open= query param to open Dossier or Copilot
   useEffect(() => {
     const handleOpenDossier = () => setActiveTab("dossier" as any);
     const handleOpenCopilot = () => setIsCopilotOpen(true);
+
+    if (typeof window !== "undefined") {
+      const openParam = new URLSearchParams(window.location.search).get("open");
+      if (openParam === "dossier") setActiveTab("dossier" as any);
+      if (openParam === "copilot") setIsCopilotOpen(true);
+    }
 
     window.addEventListener("open-negotiation-dossier", handleOpenDossier);
     window.addEventListener("open-copilot-drawer", handleOpenCopilot);
@@ -622,9 +628,15 @@ export default function TransactionOverviewPage({
         onClose={() => setIsCopilotOpen(false)}
         bundleId={transaction.id}
         onSelectCitation={(citation) => {
-          // Open explainability or document
-          if (citation.clauseNumber?.includes("8.2") || citation.clauseNumber?.includes("Penalty")) {
-            setExplainFindingId("risk-01");
+          // Open explainability drawer for matching or first risk finding
+          const firstRiskId = transaction.risks?.[0]?.id || transaction.inconsistencies?.[0]?.id;
+          if (
+            (citation.clauseNumber?.includes("8.2") || citation.clauseNumber?.includes("Penalty")) &&
+            firstRiskId
+          ) {
+            setExplainFindingId(firstRiskId);
+          } else if (firstRiskId) {
+            setExplainFindingId(firstRiskId);
           }
         }}
       />
