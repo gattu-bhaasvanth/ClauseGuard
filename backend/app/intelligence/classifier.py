@@ -3,6 +3,125 @@ from dataclasses import dataclass
 from typing import Optional, Tuple, List, Dict, Any
 from app.intelligence.taxonomy import ClauseCategory, TAXONOMY_KEYWORDS
 
+_WORD_PERCENT_MAP: Dict[str, float] = {
+    "five percent": 5.0,
+    "ten percent": 10.0,
+    "twelve percent": 12.0,
+    "fifteen percent": 15.0,
+    "eighteen percent": 18.0,
+    "twenty percent": 20.0,
+    "twenty-four percent": 24.0,
+    "twenty four percent": 24.0,
+    "twenty-five percent": 25.0,
+    "twenty five percent": 25.0,
+    "thirty percent": 30.0,
+}
+
+_PROTECTIVE_ALTERATION_PHRASES: Tuple[str, ...] = (
+    "shall not make any additions",
+    "shall not make any alterations",
+    "not make any additions and alterations",
+    "not make any additions or alterations",
+    "without the previous written consent",
+    "without the prior written consent",
+    "previous written consent of the allottee",
+    "prior written consent of at least two-thirds",
+    "two-thirds of the allottees",
+    "2/3rd of the allottees",
+)
+
+_UNILATERAL_ALTERATION_TRIGGERS: Tuple[str, ...] = (
+    "liberty",
+    "unrestricted discretion",
+    "unilateral",
+    "without consent",
+    "without prior consent",
+    "without seeking prior consent",
+    "sole discretion",
+    "10%",
+    "±5%",
+    "± 5%",
+    "add additional floors",
+)
+
+
+def format_pct(rate: float) -> str:
+    """Format a percentage cleanly (e.g. 20.0 -> '20%', 10.75 -> '10.75%')."""
+    if float(rate).is_integer():
+        return f"{int(rate)}%"
+    return f"{rate:g}%"
+
+
+def extract_percentages(text: str, *, exclude_per_annum: bool = False) -> List[float]:
+    """Extract numeric and spelled-out percentage values from clause text."""
+    if not text:
+        return []
+    lower = text.lower()
+    rates: List[float] = []
+
+    for match in re.finditer(r"(\d+(?:\.\d+)?)\s*(?:%|percent|per\s*cent)", lower):
+        if exclude_per_annum:
+            tail = lower[match.end(): match.end() + 20]
+            if re.match(r"\s*(?:p\.?\s*a\.?|per\s*annum|interest)", tail):
+                continue
+        try:
+            rates.append(float(match.group(1)))
+        except ValueError:
+            continue
+
+    for phrase, val in _WORD_PERCENT_MAP.items():
+        if phrase in lower:
+            rates.append(val)
+
+    return rates
+
+
+def extract_forfeiture_rate(text: str) -> Optional[float]:
+    """
+    Extract an explicit forfeiture percentage rate (excluding p.a. interest rates).
+    Returns None if the clause only mentions 'forfeit' / 'booking amount' without an explicit %.
+    """
+    if not text:
+        return None
+    lower = text.lower()
+    candidates: List[float] = []
+
+    # Targeted patterns near forfeiture/consideration wording
+    targeted_patterns = [
+        r"(?:forfeit(?:ure)?|earnest\s*money|retains?)[^.\n;]{0,80}?(\d+(?:\.\d+)?)\s*(?:%|percent|per\s*cent)",
+        r"(\d+(?:\.\d+)?)\s*(?:%|percent|per\s*cent)[^.\n;]{0,60}?(?:of\s+(?:the\s+)?(?:total\s+)?(?:sale\s+)?consideration|earnest|forfeit)",
+    ]
+    for pat in targeted_patterns:
+        for m in re.finditer(pat, lower):
+            tail = lower[m.end(): m.end() + 18]
+            if re.match(r"\s*(?:p\.?\s*a\.?|per\s*annum)", tail):
+                continue
+            try:
+                candidates.append(float(m.group(1)))
+            except ValueError:
+                continue
+
+    for pct in extract_percentages(lower, exclude_per_annum=True):
+        candidates.append(pct)
+
+    return max(candidates) if candidates else None
+
+
+def extract_interest_rate(text: str) -> Optional[float]:
+    """Extract the highest annual/late-payment interest percentage from clause text."""
+    if not text:
+        return None
+    rates = extract_percentages(text, exclude_per_annum=False)
+    return max(rates) if rates else None
+
+
+def has_protective_alteration_guard(text: str) -> bool:
+    """Detect standard RERA Section 14 restrictions prohibiting unilateral promoter alterations."""
+    if not text:
+        return False
+    lower = re.sub(r"\s+", " ", text.lower())
+    return any(phrase in lower for phrase in _PROTECTIVE_ALTERATION_PHRASES)
+
 
 @dataclass
 class ClassificationResult:
@@ -35,7 +154,6 @@ class ClauseClassifier:
             score = 0
             for kw in keywords:
                 if kw in combined:
-                    # Give extra weight if keyword appears in the title
                     if kw in title.lower():
                         score += 3
                     else:
@@ -50,17 +168,31 @@ class ClauseClassifier:
             best_category = ClauseCategory.GENERAL_TERMS
 
         # 2. Risk Heuristic Evaluations
-        return self._evaluate_risk(best_category, confidence, text)
+        return self._evaluate_risk(best_category, confidence, text, title=title)
 
     def _evaluate_risk(
-        self, category: ClauseCategory, confidence: float, text: str
+        self,
+        category: ClauseCategory,
+        confidence: float,
+        text: str,
+        title: str = "",
     ) -> ClassificationResult:
-        lower = text.lower()
+        combined_text = f"{title}\n{text}" if title else text
+        lower = combined_text.lower()
 
-        # Heuristic 1: Asymmetrical Delay Penalties
-        if category == ClauseCategory.POSSESSION_TERMS and ("rs. 5" in lower or "rupees five" in lower or "rs 5" in lower or "delay beyond" in lower):
+        # Heuristic 1: Asymmetrical Developer Delay Compensation
+        token_dev_comp = any(
+            k in lower for k in ("rs. 5", "rupees five", "rs 5", "₹5", "₹ 5")
+        )
+        if (
+            category == ClauseCategory.POSSESSION_TERMS
+            and (token_dev_comp or "delay beyond" in lower)
+        ) or (
+            token_dev_comp
+            and any(k in lower for k in ("compensat", "month of delay", "delay rent", "every month"))
+        ):
             return ClassificationResult(
-                category=category,
+                category=ClauseCategory.POSSESSION_TERMS,
                 confidence=max(confidence, 0.92),
                 status="RISK",
                 severity="CRITICAL",
@@ -68,37 +200,82 @@ class ClauseClassifier:
                 risk_details="Violates reciprocal interest principles under RERA Section 18.",
             )
 
-        # Heuristic 2: Excessive Late Payment Interest Rate
-        if category == ClauseCategory.PAYMENT_TERMS and ("18%" in lower or "24%" in lower or "compounded monthly" in lower):
-            return ClassificationResult(
-                category=category,
-                confidence=max(confidence, 0.95),
-                status="RISK",
-                severity="HIGH",
-                analysis_summary="High delayed payment penalty rate (18% p.a. compounded monthly). Severe financial exposure on minor milestone delays.",
-                risk_details="Review required against state regulatory authority default benchmark rate.",
-            )
+        # Heuristic 2: Excessive Late Payment Interest Rate (> 12% or compounded monthly penalty)
+        if category == ClauseCategory.PAYMENT_TERMS:
+            rates = extract_percentages(lower)
+            excess_rates = [r for r in rates if r > 12.0]
+            if excess_rates or ("compounded monthly" in lower and not any(r <= 12.0 for r in rates)):
+                rate_val = max(excess_rates) if excess_rates else 18.0
+                rate_str = format_pct(rate_val)
+                comp_note = " compounded monthly" if "compounded monthly" in lower else ""
+                return ClassificationResult(
+                    category=category,
+                    confidence=max(confidence, 0.95),
+                    status="RISK",
+                    severity="HIGH",
+                    analysis_summary=(
+                        f"High delayed payment penalty rate ({rate_str} p.a.{comp_note}). "
+                        "Exceeds customary 12% statutory benchmark."
+                    ),
+                    risk_details="Review required against state regulatory authority default benchmark rate.",
+                )
 
-        # Heuristic 3: Unilateral Layout Alteration Rights
-        if category == ClauseCategory.ALTERATION_VARIATION or ("alteration" in lower and ("liberty" in lower or "10%" in lower or "without consent" in lower)):
+        # Heuristic 3: Unilateral Layout Alteration Rights (with RERA Sec 14 negation check)
+        if category == ClauseCategory.ALTERATION_VARIATION or (
+            "alteration" in lower and any(t in lower for t in _UNILATERAL_ALTERATION_TRIGGERS)
+        ):
+            if has_protective_alteration_guard(lower):
+                return ClassificationResult(
+                    category=ClauseCategory.ALTERATION_VARIATION,
+                    confidence=max(confidence, 0.90),
+                    status="VERIFIED",
+                    severity="LOW",
+                    analysis_summary="Standard RERA Section 14 provision restricting promoter plan/layout alterations without prior allottee consent.",
+                    risk_details=None,
+                )
+
+            if any(t in lower for t in _UNILATERAL_ALTERATION_TRIGGERS):
+                return ClassificationResult(
+                    category=ClauseCategory.ALTERATION_VARIATION,
+                    confidence=max(confidence, 0.90),
+                    status="RISK",
+                    severity="HIGH",
+                    analysis_summary="Unilateral discretion reserved by developer to alter floor plans or building layout without prior allottee consent.",
+                    risk_details="Standard RERA provisions mandate two-thirds allottee consent for major structural modifications.",
+                )
+
             return ClassificationResult(
                 category=ClauseCategory.ALTERATION_VARIATION,
-                confidence=max(confidence, 0.90),
-                status="RISK",
-                severity="HIGH",
-                analysis_summary="Unilateral discretion reserved by developer to alter floor plans or building layout by up to 10% without prior allottee consent.",
-                risk_details="Standard RERA provisions mandate two-thirds allottee consent for major structural modifications.",
+                confidence=confidence,
+                status="VERIFIED",
+                severity="LOW",
+                analysis_summary="Standard specification and alteration provision without unilateral override flags.",
+                risk_details=None,
             )
 
-        # Heuristic 4: Aggressive Earnest Money Forfeiture
-        if category == ClauseCategory.CANCELLATION_FORFEITURE and ("20%" in lower or "twenty percent" in lower or "forfeit" in lower):
+        # Heuristic 4: Aggressive Earnest Money Forfeiture (> 10% threshold verified via regex)
+        if category == ClauseCategory.CANCELLATION_FORFEITURE:
+            forfeit_rate = extract_forfeiture_rate(lower)
+            if forfeit_rate is not None and forfeit_rate > 10.0:
+                pct_str = format_pct(forfeit_rate)
+                return ClassificationResult(
+                    category=category,
+                    confidence=max(confidence, 0.94),
+                    status="RISK",
+                    severity="HIGH",
+                    analysis_summary=(
+                        f"High earnest money forfeiture rate ({pct_str} of total consideration). "
+                        "Exceeds customary 10% consumer benchmark."
+                    ),
+                    risk_details="Risk of severe capital forfeiture upon contract termination or disputed cancellation.",
+                )
             return ClassificationResult(
                 category=category,
-                confidence=max(confidence, 0.94),
-                status="RISK",
-                severity="HIGH",
-                analysis_summary="High earnest money forfeiture rate (20% of total consideration). Exceeds customary 10% consumer benchmark.",
-                risk_details="Risk of severe capital forfeiture upon contract termination or disputed cancellation.",
+                confidence=max(confidence, 0.85),
+                status="VERIFIED",
+                severity="LOW",
+                analysis_summary="Standard cancellation provision permitting forfeiture up to the booking amount / 10% statutory benchmark.",
+                risk_details=None,
             )
 
         # Heuristic 5: Measurement & Carpet Area Variances

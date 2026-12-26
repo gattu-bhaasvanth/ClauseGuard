@@ -45,3 +45,18 @@ class DocumentIngestionResponseSchema(BaseModel):
     ocrStatus: str
     ocrEngineUsed: Optional[str] = None
     message: str
+
+
+class GlobalDocumentItemSchema(BaseModel):
+    id: str
+    fileName: str
+    documentType: str
+    fileSize: str
+    pageCount: int
+    uploadedAt: str
+    ocrStatus: str
+    clauseCount: int
+    issueCount: int
+    transactionId: str
+    transactionTitle: str
+

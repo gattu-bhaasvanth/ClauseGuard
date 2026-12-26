@@ -93,7 +93,7 @@ describe("Phase 8 Frontend RAG UI Integration Tests", () => {
     );
   });
 
-  test("3. Header Ask ClauseGuard button triggers active click handler and opens modal overlay", () => {
+  test("3. Ask AI tab scrolls smoothly into workspace view and renders panel", () => {
     const pagePath = path.join(
       frontendRoot,
       "src",
@@ -107,20 +107,8 @@ describe("Phase 8 Frontend RAG UI Integration Tests", () => {
     const pageContent = fs.readFileSync(pagePath, "utf-8");
 
     assert.ok(
-      pageContent.includes("data-testid=\"header-ask-clauseguard-btn\""),
-      "page.tsx must define data-testid for header Ask ClauseGuard button"
-    );
-    assert.ok(
-      pageContent.includes("setIsAskModalOpen(true)"),
-      "Clicking header button must activate isAskModalOpen state"
-    );
-    assert.ok(
-      pageContent.includes("data-testid=\"ask-clauseguard-modal-overlay\""),
-      "page.tsx must render modal overlay when isAskModalOpen is true"
-    );
-    assert.ok(
       pageContent.includes("tab-ask-clauseguard-btn"),
-      "page.tsx must define data-testid for tab Ask ClauseGuard button"
+      "page.tsx must define data-testid for Ask AI tab button"
     );
     assert.ok(
       pageContent.includes("scrollIntoView"),
@@ -266,7 +254,7 @@ describe("Phase 8 Frontend RAG UI Integration Tests", () => {
     );
   });
 
-  test("7. Input CSS differentiates actual populated value from placeholder styling", () => {
+  test("7. Dark-mode input styling keeps typed text crisp and high-contrast", () => {
     const workspacePath = path.join(
       frontendRoot,
       "src",
@@ -276,55 +264,29 @@ describe("Phase 8 Frontend RAG UI Integration Tests", () => {
     );
     const content = fs.readFileSync(workspacePath, "utf-8");
 
-    // Match input className
     const inputMatch = content.match(/<input[\s\S]*?className="([^"]+)"/);
     assert.ok(inputMatch, "Must find input element with className");
     const inputClasses = inputMatch[1];
 
-    // 1. Explicit white input background
     assert.ok(
-      inputClasses.includes("bg-white"),
-      "Input element must have explicit bg-white background"
-    );
-
-    // 2. High-contrast dark text for populated value against white background
-    assert.ok(
-      inputClasses.includes("text-zinc-900"),
-      "Populated text must use text-zinc-900 for dark high contrast against white input"
+      inputClasses.includes("bg-zinc-900"),
+      "Input element must use dark-mode bg-zinc-900 background"
     );
     assert.ok(
-      !inputClasses.includes("text-white"),
-      "Must NOT use text-white which would cause white-on-white invisibility"
+      inputClasses.includes("border-zinc-700"),
+      "Input element must use dark-mode border-zinc-700"
     );
     assert.ok(
-      inputClasses.includes("font-medium"),
-      "Populated text must use font-medium (500 weight)"
+      inputClasses.includes("text-white"),
+      "Populated text must use text-white for high contrast on dark input"
     );
-
-    // 3. Placeholder styling: muted gray and normal weight
     assert.ok(
       inputClasses.includes("placeholder:text-zinc-500"),
       "Placeholder must use muted zinc-500 gray"
     );
     assert.ok(
-      inputClasses.includes("placeholder:font-normal"),
-      "Placeholder must use normal weight"
-    );
-
-    // 4. Read-only state: ensures value does not get dimmed or flipped during loading
-    assert.ok(
-      inputClasses.includes("read-only:bg-white"),
-      "Read-only state must maintain bg-white"
-    );
-    assert.ok(
-      inputClasses.includes("read-only:text-zinc-900"),
-      "Read-only state must maintain text-zinc-900 without opacity dimming"
-    );
-
-    // 5. Border definition
-    assert.ok(
-      inputClasses.includes("border-zinc-300"),
-      "Input must use clear border-zinc-300"
+      inputClasses.includes("read-only:bg-zinc-900") && inputClasses.includes("read-only:text-white"),
+      "Read-only state must preserve dark-mode contrast without dimming"
     );
   });
 });

@@ -29,6 +29,15 @@ export default function DocumentAnalysisPage({
   params: { id: string };
 }) {
   const transactionId = params.id || "skyview-a1204";
+  const [initialDocId, setInitialDocId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const docParam = new URLSearchParams(window.location.search).get("doc");
+      if (docParam) setInitialDocId(docParam);
+    }
+  }, []);
+
   const [transaction, setTransaction] = useState<any>(
     transactionId === "skyview-a1204" ? MOCK_SKYVIEW_TRANSACTION : null
   );
@@ -170,6 +179,7 @@ export default function DocumentAnalysisPage({
             activeClauseId={selectedClause?.id || ""}
             selectedClause={selectedClause}
             documents={transaction.documents || []}
+            initialDocId={initialDocId}
             projectName={transaction.property?.project || transaction.property?.projectName || transaction.title}
             unitNumber={transaction.property?.unit || transaction.property?.unitNumber}
             allClauses={clauses}

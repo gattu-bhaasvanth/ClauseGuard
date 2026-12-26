@@ -214,7 +214,7 @@ export function ClassificationInspectorDrawer({
           <div className="flex items-center justify-between">
             <span>Engine:</span>
             <span className="font-mono text-emerald-400">
-              {isML ? "Local ML Prototype (FastEmbed ONNX)" : "Phase 4 Deterministic Heuristic"}
+              {isML ? "Local ML Prototype (FastEmbed ONNX)" : "Deterministic Heuristic"}
             </span>
           </div>
         </div>

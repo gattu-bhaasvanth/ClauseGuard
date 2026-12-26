@@ -1,24 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
-  Layers,
-  FilePlus2,
   FileText,
-  BarChart3,
   FileSpreadsheet,
   Settings,
   Shield,
-  ChevronRight,
   ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { fetchTransactionById } from "@/lib/api";
-
-const txTitleCache = new Map<string, string>();
 
 interface SidebarProps {
   className?: string;
@@ -27,34 +20,15 @@ interface SidebarProps {
 
 const NAV_ITEMS = [
   {
-    name: "Overview",
+    name: "Dashboard",
     href: "/dashboard",
     icon: LayoutDashboard,
     exact: true,
   },
   {
-    name: "Transactions",
-    href: "/dashboard/transactions",
-    icon: Layers,
-    exact: false,
-  },
-  {
-    name: "New Analysis",
-    href: "/dashboard/transactions/new",
-    icon: FilePlus2,
-    exact: true,
-    highlight: true,
-  },
-  {
     name: "Documents",
     href: "/dashboard/documents",
     icon: FileText,
-    exact: true,
-  },
-  {
-    name: "Insights",
-    href: "/dashboard/insights",
-    icon: BarChart3,
     exact: true,
   },
   {
@@ -73,72 +47,6 @@ const NAV_ITEMS = [
 
 export function Sidebar({ className, onClose }: SidebarProps) {
   const pathname = usePathname();
-
-  // Determine current transaction ID if on a transaction page
-  const txMatch = pathname.match(/^\/dashboard\/transactions\/([^/]+)/);
-  const routeTxId = txMatch ? txMatch[1] : null;
-  const isCustomTx = Boolean(routeTxId && routeTxId !== "skyview-a1204" && routeTxId !== "new");
-
-  const [customTxTitle, setCustomTxTitle] = useState<string>(() => {
-    if (routeTxId && txTitleCache.has(routeTxId)) {
-      return txTitleCache.get(routeTxId)!;
-    }
-    return "";
-  });
-
-  useEffect(() => {
-    if (!isCustomTx || !routeTxId) {
-      setCustomTxTitle("");
-      return;
-    }
-
-    if (txTitleCache.has(routeTxId)) {
-      setCustomTxTitle(txTitleCache.get(routeTxId)!);
-      return;
-    }
-
-    let isMounted = true;
-    fetchTransactionById(routeTxId)
-      .then((data) => {
-        if (!isMounted || !data) return;
-        const project = data.property?.project || data.property?.projectName || "";
-        const unit = data.property?.unit || data.property?.unitNumber || "";
-        const formatted =
-          project && unit
-            ? `${project} — ${unit}`
-            : data.title || project || unit || "Custom Transaction";
-        txTitleCache.set(routeTxId, formatted);
-        setCustomTxTitle(formatted);
-      })
-      .catch(() => {
-        if (isMounted) setCustomTxTitle("Custom Transaction");
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [routeTxId, isCustomTx]);
-
-  useEffect(() => {
-    const handleTxLoaded = (e: any) => {
-      if (e.detail?.id && e.detail?.title) {
-        txTitleCache.set(e.detail.id, e.detail.title);
-        if (routeTxId === e.detail.id) {
-          setCustomTxTitle(e.detail.title);
-        }
-      }
-    };
-    window.addEventListener("cg-tx-loaded", handleTxLoaded);
-    return () => window.removeEventListener("cg-tx-loaded", handleTxLoaded);
-  }, [routeTxId]);
-
-  const displayBadge = isCustomTx ? "CURRENT TRANSACTION" : "ACTIVE DEMO BUNDLE";
-  const displayTitle = isCustomTx
-    ? (customTxTitle || "Loading...")
-    : "SkyView Flat A-1204";
-  const displayHref = isCustomTx
-    ? `/dashboard/transactions/${routeTxId}`
-    : "/dashboard/transactions/skyview-a1204";
 
   return (
     <aside
@@ -169,28 +77,8 @@ export function Sidebar({ className, onClose }: SidebarProps) {
           </Link>
         </div>
 
-        {/* Quick Demo / Current Transaction Shortcut */}
-        <div className="p-3">
-          <Link
-            href={displayHref}
-            onClick={onClose}
-            className="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-subtle border border-surface-border hover:border-zinc-700 transition-all text-xs group"
-            title={displayTitle}
-          >
-            <div className="flex flex-col min-w-0 mr-2 flex-1">
-              <span className="text-[10px] uppercase font-semibold text-emerald-400 tracking-wider truncate">
-                {displayBadge}
-              </span>
-              <span className="font-medium text-zinc-200 truncate">
-                {displayTitle}
-              </span>
-            </div>
-            <ChevronRight className="w-3.5 h-3.5 text-zinc-500 group-hover:text-zinc-200 transition-colors shrink-0" />
-          </Link>
-        </div>
-
         {/* Primary Navigation Links */}
-        <nav className="px-3 py-2 space-y-1">
+        <nav className="px-3 py-4 space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = item.exact
@@ -206,8 +94,7 @@ export function Sidebar({ className, onClose }: SidebarProps) {
                   "flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all group",
                   isActive
                     ? "bg-zinc-800 text-white font-semibold shadow-sm"
-                    : "text-zinc-400 hover:text-zinc-200 hover:bg-surface-subtle",
-                  item.highlight && !isActive && "text-emerald-400 hover:text-emerald-300"
+                    : "text-zinc-400 hover:text-zinc-200 hover:bg-surface-subtle"
                 )}
               >
                 <Icon
@@ -215,15 +102,10 @@ export function Sidebar({ className, onClose }: SidebarProps) {
                     "w-4 h-4 transition-colors",
                     isActive
                       ? "text-emerald-400"
-                      : item.highlight
-                      ? "text-emerald-400"
                       : "text-zinc-500 group-hover:text-zinc-300"
                   )}
                 />
                 <span className="flex-1">{item.name}</span>
-                {item.highlight && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                )}
               </Link>
             );
           })}

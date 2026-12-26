@@ -83,7 +83,7 @@ describe("Phase 9 Frontend Intelligence & ML UI Integration Tests", () => {
 
     assert.ok(content.includes("export function ModelDiagnosticsHub"), "Must export ModelDiagnosticsHub");
     assert.ok(content.includes("data-testid=\"model-diagnostics-hub\""), "Must have data-testid for diagnostics hub");
-    assert.ok(content.includes("Baseline Macro F1 (Phase 4)"), "Must show Phase 4 baseline metric");
+    assert.ok(content.includes("Baseline Macro F1"), "Must show baseline metric");
     assert.ok(content.includes("Current Model Macro F1"), "Must show active model metric");
     assert.ok(content.includes("Improvement Delta (Δ F1)"), "Must show improvement delta");
     assert.ok(content.includes("Architecture Bake-Off Comparison"), "Must show bake-off comparison table");
@@ -92,7 +92,19 @@ describe("Phase 9 Frontend Intelligence & ML UI Integration Tests", () => {
     assert.ok(content.includes("Live Hybrid Classification Inspector"), "Must display interactive testing section");
   });
 
-  test("5. Settings page integrates ModelDiagnosticsHub in isolated diagnostics section", () => {
+  test("5. Insights page integrates ModelDiagnosticsHub while Settings focuses on Playbook & Provider", () => {
+    const insightsPath = path.join(
+      frontendRoot,
+      "src",
+      "app",
+      "dashboard",
+      "insights",
+      "page.tsx"
+    );
+    assert.ok(fs.existsSync(insightsPath), "dashboard/insights/page.tsx must exist");
+    const insightsContent = fs.readFileSync(insightsPath, "utf-8");
+    assert.ok(insightsContent.includes("ModelDiagnosticsHub"), "Insights page must import ModelDiagnosticsHub");
+
     const settingsPath = path.join(
       frontendRoot,
       "src",
@@ -102,10 +114,8 @@ describe("Phase 9 Frontend Intelligence & ML UI Integration Tests", () => {
       "page.tsx"
     );
     assert.ok(fs.existsSync(settingsPath), "dashboard/settings/page.tsx must exist");
-    const content = fs.readFileSync(settingsPath, "utf-8");
-
-    assert.ok(content.includes("ModelDiagnosticsHub"), "Settings page must import ModelDiagnosticsHub");
-    assert.ok(content.includes("<ModelDiagnosticsHub />"), "Settings page must render ModelDiagnosticsHub");
+    const settingsContent = fs.readFileSync(settingsPath, "utf-8");
+    assert.ok(!settingsContent.includes("ModelDiagnosticsHub"), "Settings page must not duplicate ModelDiagnosticsHub");
   });
 
   test("6. Document Analysis Workspace integrates ClauseList with onInspectClause and EvidenceDrawer with onInspectAI", () => {

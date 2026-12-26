@@ -321,3 +321,52 @@ async def test_extract_and_retrieve_clauses_api(client: AsyncClient, samples_dir
     retrieved = get_res.json()
     assert len(retrieved) == len(clauses_data)
     assert retrieved[0]["id"] == clauses_data[0]["id"]
+
+
+def test_negation_and_percentage_thresholds():
+    """Verify RERA Section 14 negation awareness and exact percentage threshold validation."""
+    classifier = ClauseClassifier()
+
+    # 1. Protective RERA Section 14 clause must NOT trigger RISK
+    res_sec14 = classifier.classify_clause(
+        title="1.5 Additions and Alterations",
+        text=(
+            "It is agreed that the Promoter shall not make any additions and alterations "
+            "in the sanctioned plans, layout plans and specifications without the previous "
+            "written consent of the Allottee and prior written consent of at least two-thirds "
+            "of the allottees."
+        ),
+    )
+    assert res_sec14.status == "VERIFIED"
+    assert res_sec14.severity == "LOW"
+
+    # 2. Booking-amount cancellation without >10% forfeiture must NOT trigger RISK
+    res_cancel_safe = classifier.classify_clause(
+        title="7.5 Cancellation by Allottee",
+        text=(
+            "Provided that where the allottee proposes to cancel/withdraw from the project "
+            "without any fault of the promoter, the promoter herein is entitled to forfeit "
+            "the booking amount paid for the allotment."
+        ),
+    )
+    assert res_cancel_safe.status == "VERIFIED"
+    assert res_cancel_safe.severity == "LOW"
+
+    # 3. Forfeiture exceeding 10% (e.g., 15%) must trigger RISK and display 15% (not hardcoded 20%)
+    res_cancel_15 = classifier.classify_clause(
+        title="Cancellation & Forfeiture",
+        text="Upon cancellation by allottee, promoter shall forfeit 15% of the total sale consideration.",
+    )
+    assert res_cancel_15.status == "RISK"
+    assert res_cancel_15.severity == "HIGH"
+    assert "15%" in res_cancel_15.analysis_summary
+    assert "20%" not in res_cancel_15.analysis_summary
+
+    # 4. Statutory late-payment interest <= 12% must NOT trigger RISK
+    res_interest_ok = classifier.classify_clause(
+        title="Interest on Delayed Payment",
+        text="Delayed installment payments shall attract interest at 10.75% per annum (SBI MCLR + 2%).",
+    )
+    assert res_interest_ok.status == "VERIFIED"
+    assert res_interest_ok.severity == "LOW"
+

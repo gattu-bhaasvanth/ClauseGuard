@@ -2,6 +2,7 @@ from typing import List, Dict, Any
 from app.models.clause import Clause
 from app.models.finding import Finding
 from app.schemas.report import RiskCategoryScoreSchema
+from app.intelligence.classifier import extract_forfeiture_rate, format_pct
 
 
 class TransactionRiskScorer:
@@ -81,11 +82,20 @@ class TransactionRiskScorer:
 
         # 4. Cancellation & Earnest Money Forfeiture
         forfeit_clauses = [c for c in clauses if "forfeit" in (c.full_excerpt or "").lower() or c.category == "Cancellation & Earnest Money Forfeiture"]
+        forfeit_rates = [
+            r
+            for r in (extract_forfeiture_rate(c.full_excerpt or "") for c in forfeit_clauses)
+            if r is not None and r > 10.0
+        ]
         forfeit_score = 90
-        forfeit_concern = "Customary cancellation terms."
-        if any("20%" in (c.full_excerpt or "") for c in forfeit_clauses):
+        forfeit_concern = "Customary cancellation terms within statutory limits."
+        if forfeit_rates:
+            max_rate_str = format_pct(max(forfeit_rates))
             forfeit_score = 40
-            forfeit_concern = "Aggressive 20% earnest money forfeiture on default, exceeding the customary 10% consumer benchmark."
+            forfeit_concern = (
+                f"Aggressive {max_rate_str} earnest money forfeiture on default, "
+                "exceeding the customary 10% consumer benchmark."
+            )
 
         scores.append(
             RiskCategoryScoreSchema(

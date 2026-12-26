@@ -57,19 +57,16 @@ describe("Phase 3: Financial Exposure Simulator & Statutory Playbook Engine Test
     assert.ok(content.includes("Playbook Health Score"), "Must render dynamic health score indicator");
   });
 
-  test("5. Settings page and Transaction Command Center integrate PlaybookRulesChecklist", () => {
+  test("5. Settings page and Transaction Calculator & RERA Rules tab integrate PlaybookRulesChecklist", () => {
     const settingsPath = path.join(frontendRoot, "src", "app", "dashboard", "settings", "page.tsx");
     const settingsContent = fs.readFileSync(settingsPath, "utf-8");
     assert.ok(settingsContent.includes("PlaybookRulesChecklist"), "Settings page must import PlaybookRulesChecklist");
     assert.ok(settingsContent.includes("<PlaybookRulesChecklist"), "Settings page must render PlaybookRulesChecklist");
 
-    const cmdPath = path.join(frontendRoot, "src", "components", "copilot", "TransactionCommandCenter.tsx");
-    const cmdContent = fs.readFileSync(cmdPath, "utf-8");
-    assert.ok(cmdContent.includes("PlaybookRulesChecklist"), "TransactionCommandCenter must import PlaybookRulesChecklist");
-    assert.ok(cmdContent.includes("<PlaybookRulesChecklist"), "TransactionCommandCenter must render PlaybookRulesChecklist");
-
     const txPath = path.join(frontendRoot, "src", "app", "dashboard", "transactions", "[id]", "page.tsx");
     const txContent = fs.readFileSync(txPath, "utf-8");
+    assert.ok(txContent.includes("PlaybookRulesChecklist"), "Transaction page must import PlaybookRulesChecklist");
+    assert.ok(txContent.includes("<PlaybookRulesChecklist"), "Transaction page must render PlaybookRulesChecklist");
     assert.ok(txContent.includes("usePlaybook"), "Transaction page must import and use usePlaybook");
     assert.ok(txContent.includes("liveHealthScore"), "Transaction page must use liveHealthScore");
     assert.ok(txContent.includes("TransactionHealthScore"), "Transaction page must render TransactionHealthScore");

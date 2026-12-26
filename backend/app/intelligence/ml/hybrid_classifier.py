@@ -44,11 +44,12 @@ class HybridClauseClassifier:
                 # Map category string to ClauseCategory enum
                 ml_cat = ClauseCategory(ml_prediction.primary_category)
 
-                # 3. Always apply Phase 4 statutory risk evaluation
+                # 3. Always apply statutory risk evaluation
                 risk_result = self.heuristic_classifier._evaluate_risk(
                     category=ml_cat,
                     confidence=ml_prediction.confidence,
                     text=text,
+                    title=title,
                 )
 
                 # Return enhanced ML result with statutory risk assessment

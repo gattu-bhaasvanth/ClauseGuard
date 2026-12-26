@@ -57,6 +57,65 @@ export async function fetchTransactionById(id: string): Promise<any> {
 }
 
 /**
+ * Fetch all real uploaded documents across every transaction stored in the backend SQLite DB.
+ * Returns [] cleanly when no documents have been uploaded yet or backend is unreachable.
+ */
+export async function fetchAllDocuments(): Promise<any[]> {
+  try {
+    const res = await fetch(`${API_BASE}/documents`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    }
+
+    // Fallback: if /documents route is not available, hydrate via transactions list
+    const txsRes = await fetch(`${API_BASE}/transactions`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+    if (!txsRes.ok) return [];
+    const txs = await txsRes.json();
+    if (!Array.isArray(txs) || txs.length === 0) return [];
+
+    const details = await Promise.all(
+      txs.map((t: any) =>
+        fetch(`${API_BASE}/transactions/${t.id}`, {
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null)
+      )
+    );
+
+    return details.flatMap((tx: any) => {
+      if (!tx || !Array.isArray(tx.documents)) return [];
+      const txTitle =
+        tx.title ||
+        (tx.property?.project
+          ? `${tx.property.project}${tx.property.unit ? ` (${tx.property.unit})` : ""}`
+          : "Transaction");
+      return tx.documents.map((doc: any) => ({
+        id: doc.id,
+        fileName: doc.fileName || doc.file_name || "Document.pdf",
+        documentType: doc.documentType || doc.document_type || "OTHER",
+        pageCount: doc.pageCount || doc.page_count || 1,
+        fileSize: doc.fileSize || doc.file_size || "0 KB",
+        ocrStatus: doc.ocrStatus || doc.ocr_status || "COMPLETED",
+        uploadedAt: doc.uploadedAt || doc.uploaded_at || "",
+        transactionId: tx.id,
+        transactionTitle: txTitle,
+      }));
+    });
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Create a new property transaction workspace on the backend.
  */
 export async function createTransaction(payload: {

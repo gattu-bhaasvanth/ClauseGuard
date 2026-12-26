@@ -30,3 +30,21 @@ async def test_register_document(client: AsyncClient):
     assert data["fileName"] == "Sanction_Plan_Approval.pdf"
     assert data["documentType"] == "NOC_SANCTION_PLAN"
     assert data["pageCount"] == 8
+
+
+@pytest.mark.asyncio
+async def test_list_all_documents_across_transactions(client: AsyncClient):
+    response = await client.get("/api/v1/documents")
+    assert response.status_code == 200
+    data = response.json()
+    assert isinstance(data, list)
+    assert len(data) >= 4
+    first = data[0]
+    assert "id" in first
+    assert "fileName" in first
+    assert "transactionId" in first
+    assert "transactionTitle" in first
+    assert "documentType" in first
+    assert "pageCount" in first
+    assert "fileSize" in first
+

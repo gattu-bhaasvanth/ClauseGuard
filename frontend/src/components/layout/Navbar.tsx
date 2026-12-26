@@ -34,22 +34,10 @@ export function Navbar() {
         {/* Desktop Navigation Links */}
         <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-zinc-400">
           <a
-            href="#intelligence"
-            className="hover:text-zinc-100 transition-colors"
-          >
-            Capabilities
-          </a>
-          <a
             href="#how-it-works"
             className="hover:text-zinc-100 transition-colors"
           >
             How It Works
-          </a>
-          <a
-            href="#discrepancies"
-            className="hover:text-zinc-100 transition-colors"
-          >
-            Cross-Doc Intelligence
           </a>
           <Link
             href="/dashboard/transactions/skyview-a1204"
@@ -91,32 +79,18 @@ export function Navbar() {
         <div className="md:hidden border-b border-surface-border bg-background px-4 py-4 space-y-3">
           <nav className="flex flex-col space-y-2 text-sm text-zinc-300">
             <a
-              href="#intelligence"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-1 hover:text-white"
-            >
-              Capabilities
-            </a>
-            <a
               href="#how-it-works"
               onClick={() => setMobileMenuOpen(false)}
               className="py-1 hover:text-white"
             >
               How It Works
             </a>
-            <a
-              href="#discrepancies"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-1 hover:text-white"
-            >
-              Cross-Doc Intelligence
-            </a>
             <Link
               href="/dashboard/transactions/skyview-a1204"
               onClick={() => setMobileMenuOpen(false)}
               className="py-1 text-emerald-400"
             >
-              Live Demo (SkyView)
+              Live Demo
             </Link>
           </nav>
           <div className="pt-2 flex flex-col gap-2">

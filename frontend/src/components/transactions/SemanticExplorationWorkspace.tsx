@@ -12,8 +12,7 @@ import {
   ExternalLink,
   ChevronDown,
   ChevronUp,
-  Cpu,
-  Layers,
+  Lock,
   HelpCircle,
   RefreshCw,
   CheckCircle2,
@@ -61,7 +60,6 @@ export function SemanticExplorationWorkspace({
     const q = textToQuery.trim();
     if (!q || isLoading) return;
 
-    // Explicitly populate and retain the query in the input
     setQuery(textToQuery);
     if (inputRef.current) {
       inputRef.current.value = textToQuery;
@@ -73,20 +71,17 @@ export function SemanticExplorationWorkspace({
       const data = await queryTransactionRAG(transactionId, q, 5);
       setResponse(data);
     } catch (err: any) {
-      setError(err?.message || "Failed to retrieve grounded answers from transaction documents.");
+      setError(err?.message || "Could not find an answer in your uploaded documents.");
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleSelectSuggestedQuery = (suggestedText: string) => {
-    // 1. Immediately set the React state
     setQuery(suggestedText);
-    // 2. Immediately set the DOM input element value so element value === selected question
     if (inputRef.current) {
       inputRef.current.value = suggestedText;
     }
-    // 3. Trigger query submission
     handleSearch(suggestedText);
   };
 
@@ -101,45 +96,35 @@ export function SemanticExplorationWorkspace({
       data-testid={isModal ? "rag-workspace-modal" : "rag-workspace"}
       className="space-y-6"
     >
-      {/* Top Banner / Guidance */}
-      <div className="p-4 rounded-xl bg-gradient-to-r from-emerald-950/30 via-surface-card to-purple-950/20 border border-emerald-500/20 shadow-subtle flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Top Plain-English Banner */}
+      <div className="p-4 rounded-xl bg-gradient-to-r from-emerald-950/30 via-surface-card to-surface-subtle border border-emerald-500/20 flex items-center justify-between gap-4">
         <div className="space-y-1 flex-1">
           <div className="flex items-center gap-2">
-            <span className="p-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="p-1.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               <Sparkles className="w-4 h-4" />
             </span>
-            <h2 className="text-sm font-bold text-white tracking-wide">
-              Ask ClauseGuard — Grounded Document Intelligence
+            <h2 className="text-sm font-bold text-white tracking-tight">
+              Ask AI About Your Contract
             </h2>
-            <Badge variant="emerald" className="text-[10px] uppercase font-mono tracking-wider">
-              Grounded RAG
-            </Badge>
           </div>
           <p className="text-xs text-zinc-400 max-w-2xl leading-relaxed">
-            Query across draft contracts, allotment letters, and payment schedules. Answers are generated
-            strictly from retrieved document excerpts using 384-d FastEmbed embeddings and BM25 hybrid ranking.
+            Ask anything about your contract — answers are cited directly from your uploaded documents.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-subtle border border-surface-border text-[11px] text-zinc-400">
-            <Cpu className="w-3.5 h-3.5 text-emerald-400" />
-            <span>100% Local Inference (384-d ONNX)</span>
-          </div>
-          {isModal && onClose && (
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors border border-surface-border"
-              aria-label="Close modal"
-              data-testid="rag-modal-close-btn"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+        {isModal && onClose && (
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors border border-surface-border shrink-0"
+            aria-label="Close modal"
+            data-testid="rag-modal-close-btn"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
-      {/* Query Search Bar */}
+      {/* Dark-Mode Query Search Bar */}
       <Card className="p-2 sm:p-3 shadow-md border-surface-border">
         <form
           onSubmit={(e) => {
@@ -149,14 +134,14 @@ export function SemanticExplorationWorkspace({
           className="flex items-center gap-2"
         >
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               ref={inputRef}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ask a question about handover dates, penalty rates, carpet area, payment terms..."
-              className="w-full bg-white border border-zinc-300 rounded-lg pl-10 pr-4 py-2.5 text-xs sm:text-sm text-zinc-900 font-medium placeholder:text-zinc-500 placeholder:font-normal read-only:bg-white read-only:text-zinc-900 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-sans shadow-sm"
+              placeholder="Ask a question about handover dates, penalties, carpet area, or cancellation..."
+              className="w-full bg-zinc-900 border border-zinc-700 rounded-lg pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white font-medium placeholder:text-zinc-500 placeholder:font-normal read-only:bg-zinc-900 read-only:text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-sans shadow-sm"
               readOnly={isLoading}
               autoFocus={autoFocusInput}
               data-testid="rag-query-input"
@@ -188,7 +173,7 @@ export function SemanticExplorationWorkspace({
         <div className="mt-3 pt-3 border-t border-surface-border flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
           <span className="text-[11px] font-semibold text-zinc-400 shrink-0 flex items-center gap-1">
             <HelpCircle className="w-3 h-3 text-zinc-500" />
-            Suggested:
+            Try asking:
           </span>
           {SUGGESTED_QUERIES.map((sq, idx) => (
             <button
@@ -210,18 +195,14 @@ export function SemanticExplorationWorkspace({
         <Card className="p-6 space-y-4 border-emerald-500/30 bg-surface-card/60 animate-pulse">
           <div className="flex items-center gap-3">
             <Loader2 className="w-5 h-5 text-emerald-400 animate-spin" />
-            <span className="text-xs font-medium text-emerald-400 font-mono">
-              Running 384-dimensional dense semantic search & BM25 hybrid ranking...
+            <span className="text-xs font-medium text-emerald-400">
+              Searching your uploaded documents for verified answers...
             </span>
           </div>
           <div className="space-y-2">
             <div className="h-4 bg-zinc-800 rounded w-3/4"></div>
             <div className="h-4 bg-zinc-800 rounded w-5/6"></div>
             <div className="h-4 bg-zinc-800 rounded w-2/3"></div>
-          </div>
-          <div className="pt-2 flex gap-2">
-            <div className="h-6 bg-zinc-800 rounded-full w-36"></div>
-            <div className="h-6 bg-zinc-800 rounded-full w-48"></div>
           </div>
         </Card>
       )}
@@ -248,7 +229,6 @@ export function SemanticExplorationWorkspace({
       {/* Results View */}
       {response && !isLoading && (
         <div className="space-y-5 animate-in fade-in-50 duration-300">
-          {/* State 1: Grounded Answer Found */}
           {response.grounded && response.status === "GROUNDED" ? (
             <Card className="p-6 border-emerald-500/30 bg-gradient-to-b from-surface-card to-surface-card/80 space-y-5 shadow-lg">
               {/* Answer Header */}
@@ -256,14 +236,11 @@ export function SemanticExplorationWorkspace({
                 <div className="flex items-center gap-2">
                   <Badge variant="emerald" className="gap-1.5 py-1 text-xs">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Grounded Transaction Answer</span>
+                    <span>Cited from Your Documents</span>
                   </Badge>
                   <Badge variant="secondary" className="font-mono text-xs">
-                    {Math.round(response.confidence * 100)}% Confidence
+                    {Math.round(response.confidence * 100)}% Match
                   </Badge>
-                </div>
-                <div className="flex items-center gap-2 text-[11px] text-zinc-400">
-                  <span className="font-mono">Engine: FastEmbed (384-d) + RRF</span>
                 </div>
               </div>
 
@@ -295,10 +272,10 @@ export function SemanticExplorationWorkspace({
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] uppercase tracking-wider font-semibold text-zinc-400 flex items-center gap-1.5">
                     <FileText className="w-3.5 h-3.5 text-emerald-400" />
-                    Contractual Citations ({response.citations.length})
+                    Document References ({response.citations.length})
                   </span>
                   <span className="text-[10px] text-zinc-500">
-                    Click any citation to inspect verbatim text
+                    Click any card to read the exact page excerpt
                   </span>
                 </div>
 
@@ -327,7 +304,7 @@ export function SemanticExplorationWorkspace({
                       </p>
 
                       <div className="flex items-center justify-between pt-1 text-[10px] text-zinc-500">
-                        <span>Relevance: {Math.round(citation.relevanceScore * 100)}%</span>
+                        <span>{Math.round(citation.relevanceScore * 100)}% relevance</span>
                         <span className="text-emerald-400 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
                           Inspect <ExternalLink className="w-2.5 h-2.5" />
                         </span>
@@ -337,7 +314,7 @@ export function SemanticExplorationWorkspace({
                 </div>
               </div>
 
-              {/* Expandable All Evidence Section */}
+              {/* Expandable Excerpts */}
               <div className="pt-2">
                 <button
                   onClick={() => setShowAllEvidence(!showAllEvidence)}
@@ -346,12 +323,12 @@ export function SemanticExplorationWorkspace({
                   {showAllEvidence ? (
                     <>
                       <ChevronUp className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Hide Detailed Evidence Context</span>
+                      <span>Hide Full Excerpts</span>
                     </>
                   ) : (
                     <>
                       <ChevronDown className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Show Detailed Evidence Context ({response.citations.length} chunks)</span>
+                      <span>Show Full Excerpts ({response.citations.length})</span>
                     </>
                   )}
                 </button>
@@ -368,7 +345,7 @@ export function SemanticExplorationWorkspace({
                             {i + 1}. {c.documentName} — Page {c.pageNumber} ({c.clauseNumber || "Clause"})
                           </span>
                           <span className="font-mono text-emerald-400 text-[11px]">
-                            RRF Match Score: {Math.round(c.relevanceScore * 100)}%
+                            Match: {Math.round(c.relevanceScore * 100)}%
                           </span>
                         </div>
                         <p className="text-zinc-300 font-mono text-[11px] bg-zinc-900/60 p-2.5 rounded border border-zinc-800 leading-relaxed">
@@ -380,27 +357,24 @@ export function SemanticExplorationWorkspace({
                 )}
               </div>
 
-              {/* Legal Disclaimer Footer */}
-              <div className="pt-2 border-t border-surface-border/50 text-[11px] text-zinc-500">
-                {response.disclaimer}
-              </div>
+              {response.disclaimer && (
+                <div className="pt-2 border-t border-surface-border/50 text-[11px] text-zinc-500">
+                  {response.disclaimer}
+                </div>
+              )}
             </Card>
           ) : (
-            /* State 2: Insufficient Evidence / Anti-Hallucination Refusal */
             <Card className="p-6 border-amber-500/30 bg-amber-500/5 space-y-4">
               <div className="flex items-center gap-2">
                 <Badge variant="amber" className="gap-1 py-1 text-xs">
                   <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Statutory Anti-Hallucination Guardrail Active</span>
-                </Badge>
-                <Badge variant="outline" className="text-xs">
-                  Insufficient Evidence
+                  <span>Not Mentioned in Uploaded Files</span>
                 </Badge>
               </div>
 
               <div className="space-y-2">
                 <h3 className="text-base font-bold text-zinc-100">
-                  No Grounded Contractual Evidence Found
+                  No Matching Clause Found
                 </h3>
                 <p className="text-xs text-zinc-300 leading-relaxed bg-surface-card p-4 rounded-lg border border-amber-500/20">
                   {response.answer}
@@ -409,13 +383,10 @@ export function SemanticExplorationWorkspace({
 
               <div className="p-3.5 rounded-lg bg-surface-subtle border border-surface-border text-xs text-zinc-400 space-y-1">
                 <span className="font-semibold text-zinc-300 block">
-                  Why did ClauseGuard refuse to speculate?
+                  Why no answer was guessed
                 </span>
                 <p className="text-[11px] leading-relaxed">
-                  Unlike consumer chatbots that guess or hallucinate plausible terms, ClauseGuard enforces
-                  strict contractual lineage. If a provision (e.g. amenities, specific fixtures, interior finishes)
-                  is missing from the uploaded documents, we explicitly alert you so you can request the relevant
-                  annexure directly from the developer.
+                  ClauseGuard only answers using clauses present in your uploaded files. If a detail is missing, we recommend requesting that addendum directly from the builder.
                 </p>
               </div>
             </Card>
@@ -423,36 +394,36 @@ export function SemanticExplorationWorkspace({
         </div>
       )}
 
-      {/* Empty / Initial State */}
+      {/* Initial State: 3 Plain-English Trust Points */}
       {!response && !isLoading && !error && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
           <Card className="p-4 space-y-2 border-surface-border bg-surface-card/60">
             <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 w-fit">
-              <ShieldCheck className="w-4 h-4" />
+              <FileText className="w-4 h-4" />
             </div>
-            <h3 className="text-xs font-bold text-white">Strict Legal Grounding</h3>
+            <h3 className="text-xs font-bold text-white">Cited from Your Documents</h3>
             <p className="text-[11px] text-zinc-400 leading-relaxed">
-              Every answer is grounded exclusively in uploaded contracts. The engine never hallucinates or invents terms.
+              Every answer includes clickable links to the exact document, page number, and clause so you can verify it yourself.
             </p>
           </Card>
 
           <Card className="p-4 space-y-2 border-surface-border bg-surface-card/60">
             <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 w-fit">
-              <Layers className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4" />
             </div>
-            <h3 className="text-xs font-bold text-white">Full Provenance Lineage</h3>
+            <h3 className="text-xs font-bold text-white">Zero Guesswork</h3>
             <p className="text-[11px] text-zinc-400 leading-relaxed">
-              Each response provides clickable citation chips linking directly to the exact Document, Page, and Clause.
+              Responses are strictly based on your uploaded contracts — if a term is missing, we tell you clearly instead of guessing.
             </p>
           </Card>
 
           <Card className="p-4 space-y-2 border-surface-border bg-surface-card/60">
             <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400 w-fit">
-              <Cpu className="w-4 h-4" />
+              <Lock className="w-4 h-4" />
             </div>
-            <h3 className="text-xs font-bold text-white">100% Offline & Local</h3>
+            <h3 className="text-xs font-bold text-white">Private &amp; Local</h3>
             <p className="text-[11px] text-zinc-400 leading-relaxed">
-              Powered by local FastEmbed 384-dimensional ONNX embeddings and SQLite. Zero external API calls.
+              Your documents are indexed privately in your workspace without sharing your contract data publicly.
             </p>
           </Card>
         </div>

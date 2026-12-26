@@ -17,6 +17,14 @@ const VECTOR_ICONS: Record<string, React.ReactNode> = {
   document_completeness: <FileCheck2 className="w-5 h-5 text-blue-400" />,
 };
 
+const PLAIN_VECTOR_NAMES: Record<string, string> = {
+  financial_exposure: "Money & Forfeiture Risk",
+  contractual_asymmetry: "Unfair Penalty Clauses",
+  timeline_delivery: "Possession Delay Risk",
+  dimensional_variance: "Carpet Area Mismatch",
+  document_completeness: "Missing Documents",
+};
+
 const SEVERITY_COLORS: Record<string, { badge: string; border: string }> = {
   CRITICAL: {
     badge: "bg-rose-500/10 text-rose-400 border-rose-500/20",
@@ -45,7 +53,7 @@ export const RiskVectorGrid: React.FC<RiskVectorGridProps> = ({
   if (vectors.length === 0) {
     return (
       <div className="p-4 rounded-xl bg-[#111622]/80 border border-zinc-800 text-center text-xs text-zinc-400">
-        No high-risk vectors flagged. All verified parameters within standard statutory thresholds.
+        No major risks flagged across these review areas.
       </div>
     );
   }
@@ -55,6 +63,7 @@ export const RiskVectorGrid: React.FC<RiskVectorGridProps> = ({
       {vectors.map((v) => {
         const colors = SEVERITY_COLORS[v.riskLevel] || SEVERITY_COLORS.MEDIUM;
         const icon = VECTOR_ICONS[v.id] || <AlertTriangle className="w-5 h-5 text-amber-400" />;
+        const displayName = PLAIN_VECTOR_NAMES[v.id] || v.name;
 
         return (
           <div
@@ -82,7 +91,7 @@ export const RiskVectorGrid: React.FC<RiskVectorGridProps> = ({
                 </span>
               </div>
               <h4 className="text-sm font-semibold text-zinc-100 mb-1.5 leading-snug group-hover:text-emerald-400 transition-colors">
-                {v.name}
+                {displayName}
               </h4>
               <p className="text-xs text-zinc-400 leading-relaxed line-clamp-3">
                 {v.primaryConcern}
@@ -96,7 +105,7 @@ export const RiskVectorGrid: React.FC<RiskVectorGridProps> = ({
                 </div>
               )}
               <div className="flex items-center justify-between text-xs text-zinc-400">
-                <span>Vector Health</span>
+                <span>Safety Score</span>
                 <span className="font-mono font-medium text-zinc-200">
                   {v.score}/100
                 </span>

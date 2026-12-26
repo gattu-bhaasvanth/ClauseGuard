@@ -36,6 +36,7 @@ export default function NewTransactionPage() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [step1Error, setStep1Error] = useState("");
   const [pipelineStage, setPipelineStage] = useState<ProcessingStage>("INGESTING");
 
   // Form State starts clean for a newly created transaction
@@ -115,6 +116,13 @@ export default function NewTransactionPage() {
   };
 
   const handleNextStep = () => {
+    if (currentStep === 1) {
+      if (!formData.projectName.trim()) {
+        setStep1Error("Please enter a Project / Building Name to continue.");
+        return;
+      }
+      setStep1Error("");
+    }
     if (currentStep < 3) {
       setCurrentStep((prev) => (prev + 1) as 1 | 2 | 3);
     } else {
@@ -189,23 +197,33 @@ export default function NewTransactionPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div className="space-y-1.5">
-              <label className="text-zinc-300 font-medium block">
-                Project / Building Name
+              <label className="text-zinc-200 font-medium block">
+                Project / Building Name{" "}
+                <span className="text-emerald-400" aria-hidden="true">*</span>
+                <span className="text-[10px] font-normal text-emerald-400 ml-1.5">
+                  Required
+                </span>
               </label>
               <input
                 type="text"
+                required
                 value={formData.projectName}
-                onChange={(e) =>
-                  setFormData({ ...formData, projectName: e.target.value })
-                }
+                onChange={(e) => {
+                  setFormData({ ...formData, projectName: e.target.value });
+                  if (step1Error && e.target.value.trim()) setStep1Error("");
+                }}
                 className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-200 text-xs focus:outline-none focus:border-emerald-500"
                 placeholder="e.g. SkyView Residency"
               />
+              {step1Error && (
+                <p className="text-[11px] text-rose-400">{step1Error}</p>
+              )}
             </div>
 
             <div className="space-y-1.5">
               <label className="text-zinc-300 font-medium block">
-                Unit / Flat / Plot Identifier
+                Unit / Flat / Plot Identifier{" "}
+                <span className="text-zinc-500 font-normal">(Optional)</span>
               </label>
               <input
                 type="text"
@@ -220,7 +238,8 @@ export default function NewTransactionPage() {
 
             <div className="space-y-1.5">
               <label className="text-zinc-300 font-medium block">
-                Promoter / Developer Name
+                Promoter / Developer Name{" "}
+                <span className="text-zinc-500 font-normal">(Optional)</span>
               </label>
               <input
                 type="text"
@@ -235,7 +254,8 @@ export default function NewTransactionPage() {
 
             <div className="space-y-1.5">
               <label className="text-zinc-300 font-medium block">
-                City / Jurisdiction
+                City / Jurisdiction{" "}
+                <span className="text-zinc-500 font-normal">(Optional)</span>
               </label>
               <input
                 type="text"
@@ -250,7 +270,8 @@ export default function NewTransactionPage() {
 
             <div className="space-y-1.5">
               <label className="text-zinc-300 font-medium block">
-                Approximate Agreed Consideration
+                Approximate Agreed Consideration{" "}
+                <span className="text-zinc-500 font-normal">(Optional)</span>
               </label>
               <input
                 type="text"
@@ -265,7 +286,8 @@ export default function NewTransactionPage() {
 
             <div className="space-y-1.5">
               <label className="text-zinc-300 font-medium block">
-                Property Category
+                Property Category{" "}
+                <span className="text-zinc-500 font-normal">(Optional)</span>
               </label>
               <select
                 value={formData.propertyType}

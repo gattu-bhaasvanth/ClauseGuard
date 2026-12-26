@@ -24,12 +24,11 @@ describe("Phase 10 Frontend Intelligence & Copilot UI Integration Tests", () => 
     assert.ok(content.includes("export interface TransactionBriefData"), "Should define TransactionBriefData");
   });
 
-  it("2. Command Center components exist and render risk vectors & financial exposure", () => {
+  it("2. Command Center components exist and render risk vectors & priority actions", () => {
     const cmdCenterPath = path.join(frontendRoot, "src/components/copilot/TransactionCommandCenter.tsx");
     assert.ok(fs.existsSync(cmdCenterPath), "TransactionCommandCenter.tsx should exist");
     const cmdContent = fs.readFileSync(cmdCenterPath, "utf-8");
     assert.ok(cmdContent.includes("RiskVectorGrid"), "Should render RiskVectorGrid");
-    assert.ok(cmdContent.includes("FinancialExposureCard"), "Should render FinancialExposureCard");
     assert.ok(cmdContent.includes("PriorityActionList"), "Should render PriorityActionList");
 
     const riskGridPath = path.join(frontendRoot, "src/components/copilot/RiskVectorGrid.tsx");
@@ -120,18 +119,18 @@ describe("Phase 10 Frontend Intelligence & Copilot UI Integration Tests", () => 
     assert.ok(fs.existsSync(sectionPreviewPath), "BriefSectionPreview.tsx should exist");
   });
 
-  it("7. Transaction overview page integrates Phase 10 Command Center and Cmd+K keybinding", () => {
+  it("7. Transaction overview page integrates simplified 4-tab view, Command Center, Calculator, and Cmd+K Copilot", () => {
     const overviewPagePath = path.join(frontendRoot, "src/app/dashboard/transactions/[id]/page.tsx");
     assert.ok(fs.existsSync(overviewPagePath), "Overview page should exist");
     const pageContent = fs.readFileSync(overviewPagePath, "utf-8");
     assert.ok(pageContent.includes("TransactionCommandCenter"), "Should import and render TransactionCommandCenter");
+    assert.ok(pageContent.includes("FinancialExposureCard"), "Should import and render FinancialExposureCard in Calculator tab");
     assert.ok(pageContent.includes("TransactionCopilotPanel"), "Should import and render TransactionCopilotPanel");
     assert.ok(pageContent.includes("ExplainableRiskDrawer"), "Should import and render ExplainableRiskDrawer");
     assert.ok(pageContent.includes("IntelligentTimeline"), "Should import and render IntelligentTimeline");
-    assert.ok(pageContent.includes("EvidenceLineageGraph"), "Should import and render EvidenceLineageGraph");
     assert.ok(pageContent.includes("TransactionBriefModal"), "Should import and render TransactionBriefModal");
     assert.ok(pageContent.includes("metaKey || e.ctrlKey") && pageContent.includes("k"), "Should listen to Cmd+K shortcut");
-    assert.ok(pageContent.includes("data-testid=\"header-ask-copilot-btn\""), "Should have header Ask Copilot button");
+    assert.ok(pageContent.includes("data-testid=\"header-ask-copilot-btn\""), "Should have header Ask AI button");
   });
 
   it("8. API client implements Phase 10 endpoints with safe offline fallbacks", () => {

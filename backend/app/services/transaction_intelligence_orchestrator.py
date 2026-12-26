@@ -10,6 +10,7 @@ from app.models.clause import Clause
 from app.models.finding import Finding
 from app.models.attribute import ExtractedAttribute
 from app.intelligence.document_checklist import document_checklist_auditor
+from app.intelligence.classifier import extract_forfeiture_rate, extract_interest_rate, format_pct
 from app.schemas.transaction_intelligence import (
     TransactionCommandCenterResponse,
     RiskVectorItemSchema,
@@ -92,19 +93,29 @@ class TransactionIntelligenceOrchestrator:
             statutory_limit = sale_price * 0.10
             excess_forfeit = max(0.0, earnest_forfeit_risk - statutory_limit)
         else:
-            # Evidence-based: only calculate forfeiture exposure if finding or attribute indicates forfeiture
+            # Evidence-based: only calculate forfeiture exposure if actual extracted rate > 10%
             forfeit_finding = next((f for f in bundle.findings if f.category in ("FORFEITURE", "CANCELLATION")), None)
             earnest_attr = next((a for a in bundle.extracted_attributes if a.attribute_key in ("earnest_money_rate", "earnest_money_forfeiture")), None)
+            extracted_forfeit_pct: Optional[float] = None
+
             if earnest_attr and earnest_attr.normalized_value:
                 try:
                     val = float(earnest_attr.normalized_value)
-                    earnest_money_rate = val / 100.0 if val > 1.0 else val
+                    extracted_forfeit_pct = val * 100.0 if val <= 1.0 else val
                 except ValueError:
-                    earnest_money_rate = 0.20 if forfeit_finding else 0.10
-            elif forfeit_finding:
-                earnest_money_rate = 0.20
-            else:
-                earnest_money_rate = 0.0
+                    extracted_forfeit_pct = None
+
+            if extracted_forfeit_pct is None and forfeit_finding:
+                pe_text = (
+                    forfeit_finding.primary_evidence.get("excerpt", "")
+                    if isinstance(forfeit_finding.primary_evidence, dict)
+                    else ""
+                )
+                extracted_forfeit_pct = extract_forfeiture_rate(
+                    f"{forfeit_finding.title} {forfeit_finding.description} {pe_text}"
+                )
+
+            earnest_money_rate = (extracted_forfeit_pct / 100.0) if (extracted_forfeit_pct and extracted_forfeit_pct > 10.0) else 0.0
 
             if sale_price > 0 and earnest_money_rate > 0.10:
                 earnest_forfeit_risk = sale_price * earnest_money_rate
@@ -131,14 +142,34 @@ class TransactionIntelligenceOrchestrator:
                 monthly_asymmetry = 0.0
         else:
             penalty_finding = next((f for f in bundle.findings if f.category in ("PENALTY", "INTEREST_ASYMMETRY")), None)
-            if penalty_finding and super_area > 0 and sale_price > 0:
-                buyer_delay_rate = 18.0
-                monthly_dev_comp = 5.0 * super_area
+            extracted_buyer_rate: Optional[float] = None
+            for cl in bundle.clauses:
+                if cl.status == "RISK" and "PAYMENT" in (cl.category or "").upper():
+                    r = extract_interest_rate(cl.full_excerpt or cl.analysis_summary or "")
+                    if r and r > 12.0:
+                        extracted_buyer_rate = max(extracted_buyer_rate or 0.0, r)
+            if extracted_buyer_rate is None and penalty_finding:
+                pe_text = (
+                    penalty_finding.primary_evidence.get("excerpt", "")
+                    if isinstance(penalty_finding.primary_evidence, dict)
+                    else ""
+                )
+                r = extract_interest_rate(f"{penalty_finding.title} {penalty_finding.description} {pe_text}")
+                if r and r > 12.0:
+                    extracted_buyer_rate = r
+
+            area_for_comp = carpet_area if carpet_area > 0 else super_area
+            if penalty_finding and area_for_comp > 0 and sale_price > 0:
+                buyer_delay_rate = extracted_buyer_rate or 0.0
+                monthly_dev_comp = 5.0 * area_for_comp
                 annual_dev_comp = monthly_dev_comp * 12
                 dev_delay_rate = round((annual_dev_comp / sale_price) * 100, 2)
-                assumed_default_principal = sale_price * 0.55
-                monthly_buyer_charge = (assumed_default_principal * (buyer_delay_rate / 100)) / 12
-                monthly_asymmetry = max(0.0, monthly_buyer_charge - monthly_dev_comp)
+                if buyer_delay_rate > 0:
+                    assumed_default_principal = sale_price * 0.55
+                    monthly_buyer_charge = (assumed_default_principal * (buyer_delay_rate / 100)) / 12
+                    monthly_asymmetry = max(0.0, monthly_buyer_charge - monthly_dev_comp)
+                else:
+                    monthly_asymmetry = 0.0
             else:
                 buyer_delay_rate = 0.0
                 monthly_dev_comp = 0.0
@@ -235,8 +266,9 @@ class TransactionIntelligenceOrchestrator:
             # Dynamic generation for custom transactions
             # 1. Financial Exposure
             if excess_forfeit > 0:
+                forfeit_pct_str = format_pct(earnest_money_rate * 100)
                 forfeit_concern = (
-                    f"20% earnest money forfeiture ({format_currency_inr(earnest_forfeit_risk)}) "
+                    f"{forfeit_pct_str} earnest money forfeiture ({format_currency_inr(earnest_forfeit_risk)}) "
                     f"exceeds 10% statutory ceiling ({format_currency_inr(statutory_limit)})."
                 )
                 forfeit_stat = f"{format_currency_inr(excess_forfeit)} excess forfeiture risk"
@@ -428,27 +460,67 @@ class TransactionIntelligenceOrchestrator:
             ]
         else:
             priority_actions = []
-            for idx, finding in enumerate(findings[:5]):
+            severity_rank = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1}
+            grouped_findings: Dict[str, Dict[str, Any]] = {}
+
+            for finding in findings:
                 doc_cite = (
-                    finding.primary_evidence.get("documentName", bundle.documents[0].file_name if bundle.documents else "Uploaded Document")
+                    finding.primary_evidence.get(
+                        "documentName",
+                        bundle.documents[0].file_name if bundle.documents else "Uploaded Document",
+                    )
                     if isinstance(finding.primary_evidence, dict)
                     else (bundle.documents[0].file_name if bundle.documents else "Uploaded Document")
                 )
                 clause_cite = (
-                    finding.primary_evidence.get("clauseNumber", finding.primary_evidence.get("clause", "Agreement Clause"))
+                    finding.primary_evidence.get(
+                        "clauseNumber",
+                        finding.primary_evidence.get("clause", "Agreement Clause"),
+                    )
                     if isinstance(finding.primary_evidence, dict)
                     else "Agreement Clause"
                 )
+                dedupe_key = f"{finding.finding_type}:{(finding.category or 'GENERAL').upper()}"
+                existing = grouped_findings.get(dedupe_key)
+                if not existing:
+                    grouped_findings[dedupe_key] = {
+                        "finding": finding,
+                        "clauses": [clause_cite] if clause_cite else [],
+                        "doc_name": doc_cite,
+                    }
+                else:
+                    if clause_cite and clause_cite not in existing["clauses"]:
+                        existing["clauses"].append(clause_cite)
+                    if severity_rank.get((finding.severity or "MEDIUM").upper(), 2) > severity_rank.get(
+                        (existing["finding"].severity or "MEDIUM").upper(), 2
+                    ):
+                        existing["finding"] = finding
+                        existing["doc_name"] = doc_cite
+
+            sorted_groups = sorted(
+                grouped_findings.values(),
+                key=lambda g: severity_rank.get((g["finding"].severity or "MEDIUM").upper(), 2),
+                reverse=True,
+            )
+
+            for idx, grp in enumerate(sorted_groups[:5]):
+                f_item = grp["finding"]
+                clauses_list = grp["clauses"]
+                if len(clauses_list) > 2:
+                    clause_label = f"{clauses_list[0]}, {clauses_list[1]} (+{len(clauses_list) - 2} more)"
+                else:
+                    clause_label = ", ".join(clauses_list) if clauses_list else "Agreement Clause"
+
                 priority_actions.append(
                     PriorityActionItemSchema(
                         id=f"act-{idx+1:02d}",
-                        title=finding.title,
-                        category="LEGAL_REVIEW" if finding.finding_type == "INCONSISTENCY" else "NEGOTIATION",
-                        severity=finding.severity,
-                        description=finding.description,
-                        clauseReference=clause_cite,
-                        documentName=doc_cite,
-                        recommendedAction=finding.recommendation_note or "Review this clause with legal counsel.",
+                        title=f_item.title,
+                        category="LEGAL_REVIEW" if f_item.finding_type == "INCONSISTENCY" else "NEGOTIATION",
+                        severity=f_item.severity,
+                        description=f_item.description,
+                        clauseReference=clause_label,
+                        documentName=grp["doc_name"],
+                        recommendedAction=f_item.recommendation_note or "Review this clause with legal counsel.",
                     )
                 )
 

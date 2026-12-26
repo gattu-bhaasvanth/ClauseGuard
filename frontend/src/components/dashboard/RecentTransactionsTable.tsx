@@ -9,16 +9,23 @@ import { formatCurrency, formatDate } from "@/lib/utils";
 interface RecentTransactionsTableProps {
   transactions: Transaction[];
   maxRows?: number;
+  totalCount?: number;
+  onToggleShowAll?: () => void;
+  showingAll?: boolean;
 }
 
 export function RecentTransactionsTable({
   transactions,
   maxRows,
+  totalCount,
+  onToggleShowAll,
+  showingAll = false,
 }: RecentTransactionsTableProps) {
   const visibleTransactions =
     typeof maxRows === "number" && maxRows > 0
       ? transactions.slice(0, maxRows)
       : transactions;
+  const resolvedTotal = totalCount ?? transactions.length;
   return (
     <Card className="overflow-hidden">
       <div className="p-5 border-b border-surface-border flex items-center justify-between">
@@ -30,11 +37,25 @@ export function RecentTransactionsTable({
             Active multi-document analysis workspaces
           </p>
         </div>
-        <Link href="/dashboard/transactions">
-          <Button variant="ghost" size="sm" className="text-xs text-zinc-400">
-            View All ({transactions.length})
-          </Button>
-        </Link>
+        {onToggleShowAll ? (
+          resolvedTotal > 5 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onToggleShowAll}
+              className="text-xs text-zinc-400 hover:text-zinc-200"
+            >
+              {showingAll ? "Show Top 5" : `View All (${resolvedTotal})`}
+            </Button>
+          )
+        ) : (
+          <Link href="/dashboard/transactions">
+            <Button variant="ghost" size="sm" className="text-xs text-zinc-400">
+              View All ({resolvedTotal})
+            </Button>
+          </Link>
+        )}
       </div>
 
       <div className="overflow-x-auto">
@@ -106,7 +127,7 @@ export function RecentTransactionsTable({
                   {tx.issuesCount > 0 ? (
                     <span className="inline-flex items-center gap-1 font-medium text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded text-[11px] border border-amber-500/20">
                       <AlertTriangle className="w-3 h-3 text-amber-400" />
-                      {tx.issuesCount} issues
+                      {tx.issuesCount} {tx.issuesCount === 1 ? "issue" : "issues"}
                     </span>
                   ) : (
                     <span className="text-zinc-500 text-[11px]">Clean</span>

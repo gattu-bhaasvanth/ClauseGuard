@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File,
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.database import get_db
+from app.models.transaction import TransactionBundle
 from app.models.document import Document, DocumentPage
 from app.models.clause import Clause
 from app.models.attribute import ExtractedAttribute
@@ -11,6 +12,7 @@ from app.schemas.document import (
     DocumentCreateSchema,
     DocumentPageResponseSchema,
     DocumentIngestionResponseSchema,
+    GlobalDocumentItemSchema,
 )
 from app.schemas.clause import ClauseResponseSchema
 from app.schemas.attribute import (
@@ -23,6 +25,39 @@ from app.intelligence.clause_engine import clause_intelligence_engine
 from app.intelligence.metadata_engine import metadata_engine
 
 router = APIRouter(prefix="/transactions/{transaction_id}/documents", tags=["Documents"])
+global_documents_router = APIRouter(prefix="/documents", tags=["Documents"])
+
+
+@global_documents_router.get("", response_model=List[GlobalDocumentItemSchema])
+async def list_all_documents(db: AsyncSession = Depends(get_db)):
+    """List all uploaded documents across every transaction bundle in SQLite."""
+    stmt = (
+        select(Document, TransactionBundle)
+        .join(TransactionBundle, Document.bundle_id == TransactionBundle.id)
+        .order_by(Document.created_at.desc())
+    )
+    result = await db.execute(stmt)
+    items: List[GlobalDocumentItemSchema] = []
+    for doc, bundle in result.all():
+        tx_title = bundle.title or (
+            f"{bundle.project} ({bundle.unit})" if bundle.project and bundle.unit else bundle.project or "Transaction"
+        )
+        items.append(
+            GlobalDocumentItemSchema(
+                id=doc.id,
+                fileName=doc.file_name,
+                documentType=doc.document_type or "OTHER",
+                fileSize=doc.file_size or "0 KB",
+                pageCount=doc.page_count or 1,
+                uploadedAt=doc.created_at.isoformat() if doc.created_at else "",
+                ocrStatus=doc.ocr_status or "COMPLETED",
+                clauseCount=doc.clause_count or 0,
+                issueCount=doc.issue_count or 0,
+                transactionId=bundle.id,
+                transactionTitle=tx_title,
+            )
+        )
+    return items
 
 
 @router.get("", response_model=List[DocumentResponseSchema])

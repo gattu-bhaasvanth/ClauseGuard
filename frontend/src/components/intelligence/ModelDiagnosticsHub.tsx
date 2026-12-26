@@ -56,7 +56,7 @@ export function ModelDiagnosticsHub() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="rounded-lg border border-surface-border bg-surface p-3.5">
             <span className="text-[10px] uppercase font-semibold text-zinc-400 tracking-wider block">
-              Baseline Macro F1 (Phase 4)
+              Baseline Macro F1
             </span>
             <span className="text-2xl font-bold font-mono text-zinc-400 mt-1 block">
               {(status?.baseline_macro_f1 ?? 0.572).toFixed(4)}
@@ -121,7 +121,7 @@ export function ModelDiagnosticsHub() {
             </thead>
             <tbody className="divide-y divide-surface-border/60 text-zinc-300">
               <tr className="hover:bg-surface-subtle/30">
-                <td className="py-2 px-3 font-medium">Phase 4 Keyword Baseline</td>
+                <td className="py-2 px-3 font-medium">Keyword Baseline</td>
                 <td className="py-2 px-3 font-mono">59.32%</td>
                 <td className="py-2 px-3 font-mono">0.5720</td>
                 <td className="py-2 px-3 font-mono text-zinc-500">+0.0000</td>

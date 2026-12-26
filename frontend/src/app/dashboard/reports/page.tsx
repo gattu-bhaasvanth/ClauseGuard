@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { LegalDisclaimerNotice } from "@/components/shared/LegalDisclaimerNotice";
 import { API_BASE, fetchTransactions } from "@/lib/api";
 import { Transaction } from "@/types/transaction";
 
@@ -150,12 +149,6 @@ export default function ReportsPage() {
             Exportable audit reports and executive briefs grouped by transaction
           </p>
         </div>
-
-        <Link href="/dashboard/transactions">
-          <Button variant="secondary" size="sm" className="text-xs">
-            <span>View All Workspaces</span>
-          </Button>
-        </Link>
       </div>
 
       {/* Search / Filter Bar */}
@@ -283,8 +276,6 @@ export default function ReportsPage() {
           )}
         </div>
       )}
-
-      <LegalDisclaimerNotice variant="banner" />
     </div>
   );
 }

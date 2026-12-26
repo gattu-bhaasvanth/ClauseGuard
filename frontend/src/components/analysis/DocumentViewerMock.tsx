@@ -45,6 +45,7 @@ interface DocumentViewerMockProps {
   allClauses?: ClauseItem[];
   inconsistencies?: any[];
   onSelectClause?: (clause: ClauseItem) => void;
+  initialDocId?: string | null;
 }
 
 export function DocumentViewerMock({
@@ -56,6 +57,7 @@ export function DocumentViewerMock({
   className,
   allClauses = [],
   onSelectClause,
+  initialDocId,
 }: DocumentViewerMockProps) {
   const isSkyView =
     !documents ||
@@ -89,12 +91,21 @@ export function DocumentViewerMock({
 
   const canvasContainerRef = useRef<HTMLDivElement>(null);
 
-  // Sync active document when docList changes
+  // Sync active document when initialDocId or docList changes
   useEffect(() => {
+    if (initialDocId && documents && documents.length > 0) {
+      const target = documents.find((d) => d.id === initialDocId);
+      const targetName = target?.fileName || target?.file_name;
+      if (targetName && docList.includes(targetName)) {
+        setActiveDoc(targetName);
+        setCurrentPage(1);
+        return;
+      }
+    }
     if (docList.length > 0 && !docList.includes(activeDoc)) {
       setActiveDoc(docList[0]);
     }
-  }, [docList, activeDoc]);
+  }, [initialDocId, documents, docList, activeDoc]);
 
   // Synchronized Clause Highlighting & Auto-Scroll
   useEffect(() => {
