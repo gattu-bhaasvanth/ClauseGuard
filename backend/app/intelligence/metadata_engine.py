@@ -137,7 +137,8 @@ class TransactionMetadataEngine:
             totalAttributesExtracted=len(attrs),
         )
 
-        # Overlay extracted attributes from documents
+        # Overlay extracted attributes from documents (prefer extracted values over generic form defaults)
+        extracted_carpet_vals: List[float] = []
         for a in attrs:
             key = a.attribute_key
             norm_val = a.normalized_value
@@ -145,13 +146,8 @@ class TransactionMetadataEngine:
             if key == "carpet_area" and norm_val:
                 try:
                     c_val = float(norm_val)
-                    if not schema.carpetAreaSqft:
-                        schema.carpetAreaSqft = c_val
-                    elif schema.carpetAreaSqft != c_val:
-                        # Secondary area detected (e.g. advertised in brochure vs agreement)
-                        if not schema.advertisedCarpetAreaSqft:
-                            schema.advertisedCarpetAreaSqft = max(schema.carpetAreaSqft, c_val)
-                            schema.carpetAreaSqft = min(schema.carpetAreaSqft, c_val)
+                    if c_val > 0 and c_val not in extracted_carpet_vals:
+                        extracted_carpet_vals.append(c_val)
                 except ValueError:
                     pass
             elif key == "super_area" and norm_val:
@@ -187,6 +183,11 @@ class TransactionMetadataEngine:
                     schema.delayedPaymentRate = float(norm_val)
                 except ValueError:
                     pass
+
+        if extracted_carpet_vals:
+            schema.carpetAreaSqft = min(extracted_carpet_vals)
+            if len(extracted_carpet_vals) > 1:
+                schema.advertisedCarpetAreaSqft = max(extracted_carpet_vals)
 
         return schema
 

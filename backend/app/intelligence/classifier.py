@@ -107,12 +107,124 @@ def extract_forfeiture_rate(text: str) -> Optional[float]:
     return max(candidates) if candidates else None
 
 
+_PENALTY_CONTEXT_KEYWORDS: Tuple[str, ...] = (
+    "interest",
+    "penal",
+    "penalty",
+    "late payment",
+    "delayed payment",
+    "default in payment",
+    "overdue",
+    "compounded",
+)
+
+
 def extract_interest_rate(text: str) -> Optional[float]:
-    """Extract the highest annual/late-payment interest percentage from clause text."""
+    """Extract an annual/late-payment interest percentage tied to penalty or interest wording."""
     if not text:
         return None
-    rates = extract_percentages(text, exclude_per_annum=False)
-    return max(rates) if rates else None
+    lower = re.sub(r"\s+", " ", text.lower())
+    candidates: List[float] = []
+
+    targeted_patterns = [
+        r"(\d+(?:\.\d+)?)\s*(?:%|percent|per\s*cent)\s*(?:p\.?\s*a\.?|per\s*annum)",
+        r"(?:interest|penal\s*interest|penalty|late\s*(?:payment|fee)|delayed\s*payment|overdue|default)[^.;\n]{0,80}?(\d+(?:\.\d+)?)\s*(?:%|percent|per\s*cent)",
+        r"(\d+(?:\.\d+)?)\s*(?:%|percent|per\s*cent)[^.;\n]{0,50}?(?:interest|penal|compounded|per\s*annum|p\.?\s*a\.?)",
+    ]
+    for pat in targeted_patterns:
+        for match in re.finditer(pat, lower):
+            try:
+                val = float(match.group(1))
+            except ValueError:
+                continue
+            # Ignore total consideration / milestone split percentages like "100%" unless explicitly stated as % p.a. interest
+            snippet = lower[max(0, match.start() - 25): min(len(lower), match.end() + 25)]
+            if val >= 50.0 and "p.a" not in snippet and "per annum" not in snippet:
+                continue
+            if "/ 100%" in snippet or "100%)" in snippet or "stage " in snippet:
+                continue
+            candidates.append(val)
+
+    for phrase, val in _WORD_PERCENT_MAP.items():
+        if phrase in lower and any(kw in lower for kw in _PENALTY_CONTEXT_KEYWORDS):
+            if val < 50.0:
+                candidates.append(val)
+
+    return max(candidates) if candidates else None
+
+
+def build_buyer_action_request(
+    category: str,
+    title: str = "",
+    summary_or_excerpt: str = "",
+    fallback: Optional[str] = None,
+) -> str:
+    """Generate a direct, actionable buyer negotiation request for a flagged risk or inconsistency."""
+    cat = (category or "").upper()
+    blob = f"{title} {summary_or_excerpt}".lower()
+
+    def _has_word(pattern: str) -> bool:
+        return bool(re.search(pattern, blob))
+
+    if cat == "FORFEITURE" or _has_word(r"\b(?:forfeit|forfeiture|earnest\s+money)\b"):
+        return (
+            "Cap earnest-money forfeiture at 10% of the sale price in accordance with TG-RERA norms, "
+            "remove extra brokerage deductions, and require a 30-day written cure notice before cancellation."
+        )
+    if (
+        "₹5" in blob
+        or "rs. 5" in blob
+        or "rs 5" in blob
+        or "developer delay" in blob
+        or "delay compensation" in blob
+        or ("2.4%" in blob and _has_word(r"\b(?:delay|possession|compensation)\b"))
+    ):
+        return (
+            "Demand reciprocal delay compensation at SBI Highest MCLR + 2% p.a. under RERA Section 18 "
+            "instead of a flat ₹5/sq.ft/month cap."
+        )
+    if cat == "PENALTY":
+        return (
+            "Ask the builder to cap buyer late-payment interest at SBI Highest MCLR + 2% p.a. (simple interest), "
+            "matching the compensation rate payable for developer handover delays."
+        )
+    if cat == "SPECIFICATION" or _has_word(r"\b(?:alteration|alterations|layout|modif(?:y|ication))\b"):
+        if _has_word(r"\bunit\b") and _has_word(r"\bmismatch\b"):
+            return (
+                "Halt signing until the promoter corrects the flat/unit identifier across all transaction documents."
+            )
+        return (
+            "Strike unilateral alteration rights and require prior written buyer consent (plus 2/3rds allottee approval "
+            "for project changes) under RERA Section 14 before modifying layouts or carpet area."
+        )
+    if cat == "AREA" or _has_word(r"\b(?:carpet\s+area|sq\.?\s*ft)\b"):
+        return (
+            "Request a written addendum reconciling the carpet area shortfall with a pro-rata price credit "
+            "and removing uncompensated ±% area variation clauses."
+        )
+    if cat == "POSSESSION" or _has_word(r"\b(?:handover|grace\s+period|possession)\b"):
+        return (
+            "Request a written addendum locking the earlier allotment handover date as the binding deadline "
+            "and removing the unconditional 180-day grace period."
+        )
+    if cat == "PRICING" or _has_word(r"\b(?:consideration|total\s+price|cost\s+breakdown)\b"):
+        return (
+            "Request an itemized cost breakdown reconciling base price, PLC, parking, and statutory charges "
+            "to eliminate the price discrepancy before paying the next installment."
+        )
+    if cat == "DISPUTE" or _has_word(r"\b(?:arbitrat(?:or|ion)|jurisdiction)\b"):
+        return (
+            "Amend the dispute clause to require mutual arbitrator appointment and local jurisdiction where the property "
+            "is located, preserving full RERA remedies."
+        )
+    if _has_word(r"\b(?:late\s+payment|delayed\s+payment|penal\s+interest|compounded\s+monthly)\b"):
+        return (
+            "Ask the builder to cap buyer late-payment interest at SBI Highest MCLR + 2% p.a. (simple interest), "
+            "matching the compensation rate payable for developer handover delays."
+        )
+    return fallback or (
+        "Request a written contract addendum bringing this clause into strict alignment with RERA statutory protections before signing."
+    )
 
 
 def has_protective_alteration_guard(text: str) -> bool:
@@ -202,23 +314,26 @@ class ClauseClassifier:
 
         # Heuristic 2: Excessive Late Payment Interest Rate (> 12% or compounded monthly penalty)
         if category == ClauseCategory.PAYMENT_TERMS:
-            rates = extract_percentages(lower)
-            excess_rates = [r for r in rates if r > 12.0]
-            if excess_rates or ("compounded monthly" in lower and not any(r <= 12.0 for r in rates)):
-                rate_val = max(excess_rates) if excess_rates else 18.0
-                rate_str = format_pct(rate_val)
-                comp_note = " compounded monthly" if "compounded monthly" in lower else ""
-                return ClassificationResult(
-                    category=category,
-                    confidence=max(confidence, 0.95),
-                    status="RISK",
-                    severity="HIGH",
-                    analysis_summary=(
-                        f"High delayed payment penalty rate ({rate_str} p.a.{comp_note}). "
-                        "Exceeds customary 12% statutory benchmark."
-                    ),
-                    risk_details="Review required against state regulatory authority default benchmark rate.",
-                )
+            has_penalty_context = any(kw in lower for kw in _PENALTY_CONTEXT_KEYWORDS)
+            if has_penalty_context:
+                extracted_rate = extract_interest_rate(lower)
+                if (extracted_rate is not None and extracted_rate > 12.0) or (
+                    "compounded monthly" in lower and (extracted_rate is None or extracted_rate > 12.0)
+                ):
+                    rate_val = extracted_rate if (extracted_rate is not None and extracted_rate > 12.0) else 18.0
+                    rate_str = format_pct(rate_val)
+                    comp_note = " compounded monthly" if "compounded monthly" in lower else ""
+                    return ClassificationResult(
+                        category=category,
+                        confidence=max(confidence, 0.95),
+                        status="RISK",
+                        severity="HIGH",
+                        analysis_summary=(
+                            f"High delayed payment penalty rate ({rate_str} p.a.{comp_note}). "
+                            "Exceeds customary 12% statutory benchmark."
+                        ),
+                        risk_details="Review required against state regulatory authority default benchmark rate.",
+                    )
 
         # Heuristic 3: Unilateral Layout Alteration Rights (with RERA Sec 14 negation check)
         if category == ClauseCategory.ALTERATION_VARIATION or (

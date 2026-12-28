@@ -27,7 +27,7 @@ const DEFAULT_LAYERS: BundleLayerItem[] = [
     id: "brochure",
     title: "Marketing Brochure",
     role: "Promotional Offer",
-    meta: "1,450 sq.ft Carpet • Jun 2027",
+    meta: "1,650 sq.ft Carpet • ₹1.35 Cr All-In",
     clauseTag: "Pg 4 Advertised Spec",
     highlightTone: "safe",
   },
@@ -35,7 +35,7 @@ const DEFAULT_LAYERS: BundleLayerItem[] = [
     id: "allotment",
     title: "Allotment Letter",
     role: "Booking Confirmation",
-    meta: "₹1.42 Cr • 30 Jun 2027 Handover",
+    meta: "₹1.35 Cr • 10% Booking Paid",
     clauseTag: "Sec 2 Schedule",
     highlightTone: "warning",
   },
@@ -43,8 +43,8 @@ const DEFAULT_LAYERS: BundleLayerItem[] = [
     id: "agreement",
     title: "Builder-Buyer Agreement",
     role: "Executed Contract",
-    meta: "1,380 sq.ft • Dec 2027 + 180d Grace",
-    clauseTag: "Cl 4.1 & Cl 14(b)",
+    meta: "1,540 sq.ft • 30 June 2028 + 180d Grace",
+    clauseTag: "Cl 4.1 & Cl 8.1",
     highlightTone: "critical",
   },
 ];
@@ -58,7 +58,7 @@ const DEFAULT_LAYERS: BundleLayerItem[] = [
 export function StackedBundleTopology3D({
   layers = DEFAULT_LAYERS,
   mismatchLabel = "Cross-Document Mismatch Detected",
-  mismatchSublabel = "70 sq.ft area delta • +180-day grace slippage",
+  mismatchSublabel = "110 sq.ft area variance • +180-day grace slippage",
   className,
   compact = false,
 }: StackedBundleTopology3DProps) {

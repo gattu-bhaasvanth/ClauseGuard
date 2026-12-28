@@ -7,6 +7,7 @@ from app.models.document import Document
 from app.models.clause import Clause
 from app.models.attribute import ExtractedAttribute
 from app.models.finding import Finding
+from app.intelligence.classifier import build_buyer_action_request
 from app.intelligence.evaluators import (
     BaseDiscrepancyEvaluator,
     AreaDiscrepancyEvaluator,
@@ -113,6 +114,11 @@ class CrossDocumentIntelligenceEngine:
                     finding_cat = "COMPLIANCE"
 
                 doc = doc_map.get(cl.document_id)
+                action_request = build_buyer_action_request(
+                    category=finding_cat,
+                    title=cl.title or "",
+                    summary_or_excerpt=f"{cl.analysis_summary or ''} {cl.full_excerpt or ''}",
+                )
                 session.add(
                     Finding(
                         id=f"risk-cls-{cl.id[-6:]}-{idx}",
@@ -123,7 +129,7 @@ class CrossDocumentIntelligenceEngine:
                         title=cl.title or f"{cl.clause_number} Risk",
                         impact=cl.risk_details or cl.analysis_summary or "Asymmetric contractual risk identified.",
                         description=cl.analysis_summary or cl.preview_text,
-                        recommendation_note=cl.risk_details or "Review against statutory RERA guidelines before execution.",
+                        recommendation_note=action_request,
                         primary_evidence={
                             "documentId": cl.document_id,
                             "documentName": doc.file_name if doc else "Uploaded Agreement",
@@ -177,8 +183,21 @@ class CrossDocumentIntelligenceEngine:
             bundle.possession_date = unified_meta.possessionDate
         if unified_meta.gracePeriodMonths is not None and unified_meta.gracePeriodMonths > 0:
             bundle.grace_period_months = unified_meta.gracePeriodMonths
-        if unified_meta.unitNumber and (not bundle.unit or bundle.unit in ("Unit", "Flat")):
-            bundle.unit = unified_meta.unitNumber
+        if unified_meta.unitNumber and (
+            not bundle.unit
+            or bundle.unit in ("Unit", "Flat", "Unit 101", "Pending Unit", "Pending Extraction")
+        ):
+            raw_unit = unified_meta.unitNumber.strip()
+            if (
+                raw_unit
+                and not raw_unit.lower().startswith(("flat ", "unit ", "villa ", "apartment "))
+                and (bundle.property_type or "").lower().startswith("residential")
+            ):
+                bundle.unit = f"Flat {raw_unit}"
+            else:
+                bundle.unit = raw_unit
+            if bundle.project:
+                bundle.title = f"{bundle.project} — {bundle.unit}"
         if unified_meta.tower and (not bundle.tower or bundle.tower == "Tower A"):
             bundle.tower = unified_meta.tower
         if unified_meta.developer and (not bundle.developer or bundle.developer == "Developer"):

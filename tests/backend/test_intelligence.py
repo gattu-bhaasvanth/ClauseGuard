@@ -159,6 +159,41 @@ def test_clause_classifier_categories_and_risk():
     assert res_rera.status == "VERIFIED"
     assert res_rera.severity == "LOW"
 
+    # 8. Installment Schedule totaling 100% consideration must NOT be misread as 100% p.a. penalty
+    res_schedule = classifier.classify_clause(
+        title="INSTALLMENT PLAN",
+        text=(
+            "SCHEDULE A - INSTALLMENT PLAN\n"
+            "Stage 1 - On Application / Allotment (10% booking amount): Rs. 13,50,000\n"
+            "Stage 3 - On Completion of Slab (15%): Rs. 20,25,000\n"
+            "Aggregate Scheduled Consideration: Rs. 1,35,00,000 (Rs. 1.35 Cr / 100%)."
+        ),
+    )
+    assert res_schedule.status == "VERIFIED"
+    assert res_schedule.severity == "LOW"
+    assert "100%" not in res_schedule.analysis_summary
+
+
+def test_buyer_action_request_phrasing():
+    from app.intelligence.classifier import build_buyer_action_request
+
+    forfeit_req = build_buyer_action_request("FORFEITURE", "Earnest Money Forfeiture (20%)")
+    assert forfeit_req.lower().startswith("cap earnest-money forfeiture at 10%")
+    penalty_req = build_buyer_action_request("PENALTY", "Capped Developer Delay Compensation (₹5/sq.ft/month)")
+    assert "sbi highest mclr + 2%" in penalty_req.lower()
+    area_req = build_buyer_action_request(
+        "AREA",
+        "Carpet Area Discrepancy",
+        "Builder_Buyer_Agreement stipulates 1,540 sq.ft instead of 1,650 sq.ft.",
+    )
+    assert "carpet area shortfall" in area_req.lower()
+    spec_req = build_buyer_action_request(
+        "SPECIFICATION",
+        "Structural & Elevation Alterations",
+        "Agreement stipulates unilateral plan changes.",
+    )
+    assert "unilateral alteration rights" in spec_req.lower()
+
 
 # ==============================================================================
 # 3. OBLIGATION EXTRACTOR TESTS

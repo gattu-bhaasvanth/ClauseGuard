@@ -153,7 +153,7 @@ async def seed_demo_data(session: AsyncSession) -> None:
         title="Asymmetrical Delay Penalties",
         impact="High financial penalty on Buyer default (18% p.a.) versus nominal compensation from Developer for delayed possession (~2.4% p.a.).",
         description="Clause 5.3 penalizes late buyer installments at 18% per annum compounded monthly, whereas Clause 8.2 compensates delayed developer handover at only Rs. 5 per sq.ft per month.",
-        recommendation_note="Under RERA Section 18, allottees and promoters are entitled to reciprocal interest rates. Verify whether statutory RERA rates supersede this contract clause in your jurisdiction.",
+        recommendation_note="Demand reciprocal delay interest at SBI Highest MCLR + 2% p.a. under RERA Section 18 instead of the Rs. 5/sq.ft/month cap.",
         primary_evidence={
             "documentId": "doc-bba-01",
             "documentName": "Builder_Buyer_Agreement_SkyView_A1204.pdf",
@@ -174,7 +174,7 @@ async def seed_demo_data(session: AsyncSession) -> None:
         title="Unilateral Alteration of Layout & Specifications",
         impact="Developer retains unilateral discretion to adjust floor plans, room dimensions, or building materials by up to 10% without allottee consent.",
         description="Standard statutory norms require consent of two-thirds of allottees for major plan alterations. Clause 6.4 waives buyer objection for alterations deemed architecturally necessary.",
-        recommendation_note="Request clarification on whether structural changes require allottee notification and price adjustments.",
+        recommendation_note="Strike unilateral alteration wording and require prior written allottee consent (and 2/3rds allottee approval for project changes) before modifying floor plans or dimensions.",
         primary_evidence={
             "documentId": "doc-bba-01",
             "documentName": "Builder_Buyer_Agreement_SkyView_A1204.pdf",

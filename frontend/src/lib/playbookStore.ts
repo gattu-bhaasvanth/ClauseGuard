@@ -103,37 +103,33 @@ export function calculateAdjustedHealthScore(
   activeViolationsCount: number;
   totalStrictnessPenalty: number;
 } {
-  let penalty = 0;
+  let relaxedBonus = 0;
   let activeViolationsCount = 0;
 
   rules.forEach((rule) => {
-    if (rule.enabled) {
-      // Check if all violating clauses for this rule have been remediated
-      const hasUnremediatedViolation = rule.violatingClauseIds.some(
-        (id) => !remediatedClauseIds.includes(id)
-      );
-
-      if (hasUnremediatedViolation) {
-        penalty += rule.severityPenalty;
-        activeViolationsCount += 1;
-      }
+    const hasUnremediatedViolation = rule.violatingClauseIds.some(
+      (id) => !remediatedClauseIds.includes(id)
+    );
+    if (rule.enabled && hasUnremediatedViolation) {
+      activeViolationsCount += 1;
+    } else if (!rule.enabled && hasUnremediatedViolation) {
+      relaxedBonus += rule.severityPenalty;
     }
   });
 
-  // Base score calculation:
-  // Base raw score (e.g. 74) adjusted by active strictness penalties
-  // If all rules active & un-remediated: penalty is ~44 -> adjusted score = 58
-  // If remediated: recovery bonus added
+  // Backend baseScore already reflects strict statutory RERA evaluation.
+  // Keeping all rules enabled yields exact parity (delta === 0) with Dashboard & Reports;
+  // relaxing rules or remediating clauses adjusts upward interactively.
   const remediationBonus = remediatedClauseIds.length * 6;
-  const rawAdjusted = baseScore - penalty + remediationBonus;
-  const clampedScore = Math.max(25, Math.min(98, Math.round(rawAdjusted)));
+  const rawAdjusted = baseScore + relaxedBonus + remediationBonus;
+  const clampedScore = Math.max(0, Math.min(100, Math.round(rawAdjusted)));
   const delta = clampedScore - baseScore;
 
   return {
     score: clampedScore,
     delta,
     activeViolationsCount,
-    totalStrictnessPenalty: penalty,
+    totalStrictnessPenalty: relaxedBonus,
   };
 }
 

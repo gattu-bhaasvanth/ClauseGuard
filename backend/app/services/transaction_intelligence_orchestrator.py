@@ -10,7 +10,12 @@ from app.models.clause import Clause
 from app.models.finding import Finding
 from app.models.attribute import ExtractedAttribute
 from app.intelligence.document_checklist import document_checklist_auditor
-from app.intelligence.classifier import extract_forfeiture_rate, extract_interest_rate, format_pct
+from app.intelligence.classifier import (
+    extract_forfeiture_rate,
+    extract_interest_rate,
+    format_pct,
+    build_buyer_action_request,
+)
 from app.schemas.transaction_intelligence import (
     TransactionCommandCenterResponse,
     RiskVectorItemSchema,
@@ -520,7 +525,12 @@ class TransactionIntelligenceOrchestrator:
                         description=f_item.description,
                         clauseReference=clause_label,
                         documentName=grp["doc_name"],
-                        recommendedAction=f_item.recommendation_note or "Review this clause with legal counsel.",
+                        recommendedAction=build_buyer_action_request(
+                            category=f_item.category or "",
+                            title=f_item.title or "",
+                            summary_or_excerpt=f"{f_item.description or ''} {f_item.recommendation_note or ''}",
+                            fallback=f_item.recommendation_note,
+                        ),
                     )
                 )
 

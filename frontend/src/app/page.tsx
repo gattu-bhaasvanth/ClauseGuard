@@ -114,7 +114,7 @@ export default function LandingPage() {
                     <div className="flex items-center justify-between gap-2">
                       <SeverityBadge type="POTENTIAL_INCONSISTENCY" size="sm" />
                       <span className="font-mono text-[10px] font-semibold text-[#B91C1C]">
-                        70 sq.ft Mismatch
+                        110 sq.ft Mismatch
                       </span>
                     </div>
                     <p className="text-xs font-semibold text-[#1C1917]">
@@ -123,11 +123,11 @@ export default function LandingPage() {
                     <div className="space-y-1.5 text-[11px] bg-white rounded-lg p-2.5 border border-[#E7E5DF]">
                       <div className="flex justify-between text-[#57534E]">
                         <span>Brochure (Pg 4):</span>
-                        <span className="font-mono text-[#1C1917] font-medium">1,450 sq.ft</span>
+                        <span className="font-mono text-[#1C1917] font-medium">1,650 sq.ft</span>
                       </div>
                       <div className="flex justify-between text-[#B91C1C]">
                         <span>Agreement (Cl 4.1):</span>
-                        <span className="font-mono font-bold text-[#B91C1C]">1,380 sq.ft</span>
+                        <span className="font-mono font-bold text-[#B91C1C]">1,540 sq.ft</span>
                       </div>
                     </div>
                   </div>

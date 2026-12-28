@@ -52,26 +52,28 @@ export default function TransactionOverviewPage({
   const [transaction, setTransaction] = useState<Transaction | any>(
     transactionId === "skyview-a1204" ? MOCK_SKYVIEW_TRANSACTION : null
   );
-  const [isLoading, setIsLoading] = useState(transactionId !== "skyview-a1204");
-  const [activeTab, setActiveTab] = useState<DetailTab>("summary");
-  const [showDatesAndDocs, setShowDatesAndDocs] = useState(false);
-
-  const {
-    rules: playbookRules,
-    score: liveHealthScore,
-    delta: healthScoreDelta,
-  } = usePlaybook(transaction?.healthScore || 74);
-
-  const [isCopilotOpen, setIsCopilotOpen] = useState(false);
-  const [isBriefModalOpen, setIsBriefModalOpen] = useState(false);
-  const [explainFindingId, setExplainFindingId] = useState<string | null>(null);
-
   const [commandCenterData, setCommandCenterData] = useState<any>(
     transactionId === "skyview-a1204" ? MOCK_COMMAND_CENTER_DATA : null
   );
   const [timelineData, setTimelineData] = useState<any>(
     transactionId === "skyview-a1204" ? MOCK_TIMELINE_DATA : null
   );
+  const [isLoading, setIsLoading] = useState(transactionId !== "skyview-a1204");
+  const [activeTab, setActiveTab] = useState<DetailTab>("summary");
+  const [showDatesAndDocs, setShowDatesAndDocs] = useState(false);
+
+  const effectiveBaseScore =
+    commandCenterData?.healthScore ?? transaction?.healthScore ?? 74;
+
+  const {
+    rules: playbookRules,
+    score: liveHealthScore,
+    delta: healthScoreDelta,
+  } = usePlaybook(effectiveBaseScore);
+
+  const [isCopilotOpen, setIsCopilotOpen] = useState(false);
+  const [isBriefModalOpen, setIsBriefModalOpen] = useState(false);
+  const [explainFindingId, setExplainFindingId] = useState<string | null>(null);
 
   useEffect(() => {
     setIsLoading(true);
@@ -166,7 +168,7 @@ export default function TransactionOverviewPage({
     projectName: transaction?.property?.project || "Custom Transaction",
     unitNumber: transaction?.property?.unit || "Unit",
     developerName: transaction?.property?.developer || "Developer",
-    healthScore: transaction?.healthScore || 85,
+    healthScore: transaction?.healthScore ?? 85,
     riskLevel: "LOW",
     financialExposure: {
       totalFinancialAtRisk: 0,
@@ -580,7 +582,7 @@ export default function TransactionOverviewPage({
                 advertisedCarpetAreaSqFt={transaction.property?.advertisedCarpetAreaSqFt}
                 onExploreExposure={() => setActiveTab("issues")}
               />
-              <PlaybookRulesChecklist baseScore={transaction.healthScore || 74} />
+              <PlaybookRulesChecklist baseScore={effectiveBaseScore} />
             </motion.div>
           )}
 

@@ -56,7 +56,7 @@ export default function NewTransactionPage() {
 
       const created = await createTransaction({
         projectName: formData.projectName.trim() || "Custom Property Transaction",
-        unit: formData.unit.trim() || "Unit 101",
+        unit: formData.unit.trim() || "Pending Extraction",
         developer: formData.developer.trim() || "Independent Developer",
         city: formData.city.trim() || "Hyderabad, Telangana",
         propertyType: formData.propertyType || "Residential Apartment",

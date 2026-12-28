@@ -101,8 +101,8 @@ class AreaDiscrepancyEvaluator(BaseDiscrepancyEvaluator):
                                     f"representations and binding agreement specifications."
                                 ),
                                 recommendation_note=(
-                                    "Under RERA provisions, allottees pay strictly for carpet area. "
-                                    "Request written clarification whether total consideration will be adjusted."
+                                    "Request a written addendum reconciling the carpet area shortfall with a pro-rata credit "
+                                    "against your final installment, and remove uncompensated ±% variation clauses."
                                 ),
                                 primary_evidence=paired_evidence["primary_evidence"],
                                 secondary_evidence=paired_evidence["secondary_evidence"],
@@ -231,8 +231,8 @@ class PossessionDiscrepancyEvaluator(BaseDiscrepancyEvaluator):
                                 f"Delays physical occupancy and impacts home loan EMI/rent planning."
                             ),
                             recommendation_note=(
-                                "Verify registered completion milestone on state RERA web portal. "
-                                "Check if grace period compensation applies from the earlier date."
+                                "Request a written addendum locking the earlier allotment handover date as the binding deadline "
+                                "and removing unconditional grace period extensions."
                             ),
                             primary_evidence=paired["primary_evidence"],
                             secondary_evidence=paired["secondary_evidence"],
@@ -286,7 +286,10 @@ class PossessionDiscrepancyEvaluator(BaseDiscrepancyEvaluator):
                                 f"whereas {c_name} stipulates completion by {ref_c.attribute_value} ({ref_c.normalized_value})."
                             ),
                             impact="Marketing representations reflect earlier completion projections than formal transaction instruments.",
-                            recommendation_note="Verify binding RERA registration timeline against marketing claims.",
+                            recommendation_note=(
+                                "Request written confirmation aligning the binding completion deadline with "
+                                "marketing commitments or stipulating statutory compensation beyond that date."
+                            ),
                             primary_evidence=paired["primary_evidence"],
                             secondary_evidence=paired["secondary_evidence"],
                             detected_at=datetime.utcnow(),
@@ -351,7 +354,7 @@ class PricingDiscrepancyEvaluator(BaseDiscrepancyEvaluator):
                                 f"{doc2.file_name if doc2 else 'Doc 2'} (₹ {val2:,.2f})."
                             ),
                             impact="Unexplained financial cost inflation between preliminary allotment and final agreement.",
-                            recommendation_note="Request an itemized breakdown reconciling base price, parking, PLC, GST, and maintenance deposits.",
+                            recommendation_note="Request an itemized cost schedule reconciling base price, parking, PLC, GST, and deposits before releasing further payments.",
                             primary_evidence=paired["primary_evidence"],
                             secondary_evidence=paired["secondary_evidence"],
                             detected_at=datetime.utcnow(),
@@ -405,7 +408,7 @@ class UnitDiscrepancyEvaluator(BaseDiscrepancyEvaluator):
                                     f"Different unit numbers identified: {u1.attribute_value} vs {u2.attribute_value}."
                                 ),
                                 impact="Severe legal ambiguity regarding the physical property being purchased.",
-                                recommendation_note="Immediately halt signing until exact apartment identifier is rectified in all documents.",
+                                recommendation_note="Halt signing until the promoter amends every document to reflect the exact apartment unit number from your Allotment Letter.",
                                 primary_evidence=paired["primary_evidence"],
                                 secondary_evidence=paired["secondary_evidence"],
                                 detected_at=datetime.utcnow(),
